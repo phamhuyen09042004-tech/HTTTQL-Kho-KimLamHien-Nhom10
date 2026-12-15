@@ -9,11 +9,19 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using HTTTQL_Kho_KimLamHien_Nhom10.Class;
+using HTTTQL_Kho_KimLamHien_Nhom10.BLL;
 
 namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
 {
+    // Quản lý kho chọn kho (vàng / bạc) để kiểm kê.
+    // - Kho không có phiếu dở: kiểm kê mới.
+    // - Kho có yêu cầu "Chờ kiểm kê" của giám đốc: kiểm kê theo yêu cầu đó.
+    // - Kho có phiếu dở khác (vd. Chờ xử lý): từ chối, hiện mã phiếu / ngày / người thực hiện.
     public partial class FrmChonkhokiemke : Form
     {
+        private string makhoChon = "";
+        private string tenkhoChon = "";
+
         public FrmChonkhokiemke()
         {
             InitializeComponent();
@@ -36,6 +44,14 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 pic1.SizeMode = PictureBoxSizeMode.Zoom;
             }
 
+            if (!session.LaQuanLyKho())
+            {
+                MessageBox.Show("Chỉ Quản lý kho được thực hiện kiểm kê kho.", "Thông báo",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                this.BeginInvoke(new Action(this.Close));
+                return;
+            }
+
             // Đặt mặc định trạng thái ban đầu
             txtXacnhankho.Text = "";
             guna2TextBox1.Text = "";
@@ -50,47 +66,87 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             txtThongtin.Multiline = true;
             txtThongtin.WordWrap = true;
             txtThongtin.ScrollBars = ScrollBars.Vertical;
+            txtThongtin.Height = 110;
+            label2.Text = "Thông tin:";
+
+            btnLuu.Text = "Xác nhận";
+            btnLuu.Enabled = false;   // chọn kho xong mới bấm được
+
+            HienYeuCauDangCho();
+        }
+
+        // Lúc mới mở: báo các yêu cầu kiểm kê giám đốc đã gửi
+        private void HienYeuCauDangCho()
+        {
+            try
+            {
+                DataTable dt = YeucaukiemkeBLL.LayYeuCauDangCho();
+                if (dt.Rows.Count == 0)
+                {
+                    txtThongtin.Text = "Chưa có yêu cầu kiểm kê nào từ giám đốc. Chọn kho để bắt đầu kiểm kê.";
+                    return;
+                }
+
+                string s = "📋 Giám đốc đang yêu cầu kiểm kê " + dt.Rows.Count + " kho:" + Environment.NewLine;
+                foreach (DataRow r in dt.Rows)
+                    s += Convert.ToString(r["tenkho"]) + ": " +
+                         YeucaukiemkeBLL.MoTaPhieu(r, "Người yêu cầu") + Environment.NewLine;
+                txtThongtin.Text = s + "Chọn kho để bắt đầu kiểm kê.";
+            }
+            catch (Exception ex)
+            {
+                txtThongtin.Text = "Không tải được yêu cầu kiểm kê: " + ex.Message;
+            }
         }
 
         private void rdKho_CheckedChanged(object sender, EventArgs e)
         {
             RadioButton rb = sender as RadioButton;
-            if (rb != null && rb.Checked)
+            if (rb == null || !rb.Checked) return;
+
+            makhoChon = rdKhovang.Checked ? YeucaukiemkeBLL.KHO_VANG : YeucaukiemkeBLL.KHO_BAC;
+            tenkhoChon = rdKhovang.Checked ? "Kho vàng" : "Kho bạc";
+            txtXacnhankho.Text = tenkhoChon;
+            KiemTraKho();
+        }
+
+        // Kiểm tra phiếu dở của kho đang chọn, hiện thông tin và bật / tắt nút Xác nhận.
+        // Trả về bảng phiếu dở (null nếu lỗi).
+        private DataTable KiemTraKho()
+        {
+            try
             {
-                // 1. Dùng đúng mã kho trong SQL: KHO_B02 hoặc KHO_B01
-                string makho = rdKhovang.Checked ? "KHO_B02" : "KHO_B01";
-                string tenkho = rdKhovang.Checked ? "Kho vàng" : "Kho bạc";
-                txtXacnhankho.Text = tenkho;
+                DataTable dt = YeucaukiemkeBLL.LayPhieuChuaHoanTat(makhoChon);
+                DataRow yeuCau = YeucaukiemkeBLL.LayYeuCauCuaKho(dt);
+                bool duoc = YeucaukiemkeBLL.DuocKiemKe(dt);
 
-                try
+                // Yêu cầu của giám đốc không tính là phiếu dở
+                guna2TextBox1.Text = (dt.Rows.Count - (yeuCau != null && duoc ? 1 : 0)).ToString();
+
+                if (dt.Rows.Count == 0)
                 {
-                    // 2. Dùng đúng trạng thái: trangthai <> N'Đã hoàn thành'
-                    string sql = $"SELECT maphieukiemke, ngaykiemke, manv, trangthai FROM phieu_kiem_ke_kho WHERE makho = '{makho}' AND trangthai <> N'Đã hoàn thành'";
-                    DataTable dt = Functions.GetDataToTable(sql);
-
-                    if (dt != null && dt.Rows.Count > 0)
-                    {
-                        guna2TextBox1.Text = dt.Rows.Count.ToString();
-
-                        string chiTiet = $"Hiện có {dt.Rows.Count} phiếu chưa hoàn tất:" + Environment.NewLine;
-                        foreach (DataRow r in dt.Rows)
-                        {
-                            chiTiet += $"• {r["maphieukiemke"]} ({r["trangthai"]}) - Ngày: {Convert.ToDateTime(r["ngaykiemke"]):dd/MM/yyyy} - NV: {r["manv"]}" + Environment.NewLine;
-                        }
-                        txtThongtin.Text = chiTiet.TrimEnd();
-                        btnLuu.Enabled = false;
-                    }
-                    else
-                    {
-                        guna2TextBox1.Text = "0";
-                        txtThongtin.Text = $"Tất cả phiếu kiểm kê tại {tenkho} đã hoàn tất. Đủ điều kiện tạo đợt mới.";
-                        btnLuu.Enabled = true;
-                    }
+                    txtThongtin.Text = $"Tất cả phiếu kiểm kê tại {tenkhoChon} đã hoàn tất. Đủ điều kiện tạo đợt kiểm kê mới.";
                 }
-                catch (Exception ex)
+                else if (duoc)
                 {
-                    MessageBox.Show("Lỗi truy vấn dữ liệu kho: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    txtThongtin.Text = "📋 Có yêu cầu kiểm kê từ giám đốc:" + Environment.NewLine +
+                                       YeucaukiemkeBLL.MoTaPhieu(yeuCau, "Người yêu cầu") + Environment.NewLine +
+                                       "Bấm Xác nhận để kiểm kê theo yêu cầu này.";
                 }
+                else
+                {
+                    txtThongtin.Text = "Kho này đang được kiểm kê, vui lòng hoàn tất đợt cũ trước khi tạo mới." + Environment.NewLine +
+                                       YeucaukiemkeBLL.MoTaPhieuDangDo(dt) + Environment.NewLine +
+                                       "Vào Quản lý phiếu kiểm kê để hoàn tất phiếu cũ.";
+                }
+                btnLuu.Enabled = duoc;
+                return dt;
+            }
+            catch (Exception ex)
+            {
+                btnLuu.Enabled = false;
+                MessageBox.Show("Lỗi truy vấn dữ liệu kho: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return null;
             }
         }
 
@@ -101,18 +157,27 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 MessageBox.Show("Vui lòng chọn kho hàng cần kiểm kê!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            if (guna2TextBox1.Text == "1")
+
+            // Kiểm tra lại ngay lúc bấm: có thể người khác vừa tạo phiếu cho kho này
+            DataTable dt = KiemTraKho();
+            if (dt == null) return;
+            if (!YeucaukiemkeBLL.DuocKiemKe(dt))
             {
-                MessageBox.Show("Kho này đang được kiểm kê, vui lòng hoàn tất đợt cũ trước khi tạo mới", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Kho này đang được kiểm kê, vui lòng hoàn tất đợt cũ trước khi tạo mới.\n\n" +
+                                YeucaukiemkeBLL.MoTaPhieuDangDo(dt),
+                                "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            string makhoSelected = rdKhovang.Checked ? "KV" : "KB";
-            session.YeuCauKiemKeKho = makhoSelected;
+            // Màn hình nhập kết quả đọc mã kho từ đây; nếu kho có yêu cầu "Chờ kiểm kê"
+            // thì kết quả được ghi vào chính phiếu yêu cầu đó.
+            session.YeuCauKiemKeKho = makhoChon;
 
             this.Hide();
-            FrmKetquakiemke frm = new FrmKetquakiemke();
-            frm.ShowDialog();
+            using (FrmKetquakiemke frm = new FrmKetquakiemke())
+            {
+                frm.ShowDialog();
+            }
             this.Close();
         }
 
