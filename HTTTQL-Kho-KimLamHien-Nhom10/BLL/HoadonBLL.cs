@@ -5,14 +5,23 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Data;
 using System.Globalization;
+using ClosedXML.Excel;
 using HTTTQL_Kho_KimLamHien_Nhom10.Class;
 using HTTTQL_Kho_KimLamHien_Nhom10.DAL;
 
 namespace HTTTQL_Kho_KimLamHien_Nhom10.BLL
 {
+    // Lỗi riêng cho luồng phụ "tồn kho không đủ" để form biết mà mời sửa hóa đơn tạm
+    internal class TonKhoKhongDuException : Exception
+    {
+        public TonKhoKhongDuException(string thongBao) : base(thongBao) { }
+    }
     internal class HoadonBLL
     {
         public const string TT_HD_CHOXACNHAN = "Chờ xác nhận";
+        public const string TT_HD_HOANTHANH = "Hoàn thành";
+        public const string TT_HD_DAHUY = "Đã hủy";
+        private const string TT_XUAT_HOANTHANH = "Hoàn thành";
         private const string TT_HH_KINHDOANH = "Đang kinh doanh";
         private const string TT_NHAP_HOANTHANH = "Hoàn thành";
         // ===================== HÀNG HÓA - GIÁ =====================
@@ -286,6 +295,163 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.BLL
             decimal tongTien = SoThuc(hoaDon["tongtien"]);
             giamGia = tamTinhCu > 0 ? Math.Round((1 - tongTien / tamTinhCu) * 100, 2) : 0;
             if (giamGia < 0) giamGia = 0;
+        }
+        // ===================== QUẢN LÝ HÓA ĐƠN =====================
+        // Combo trạng thái, dòng đầu "Tất cả" (giá trị rỗng). Cột: Text, Value
+        public static DataTable LayTrangThaiCombo()
+        {
+            DataTable dt = new DataTable();
+            dt.Columns.Add("Text");
+            dt.Columns.Add("Value");
+            dt.Rows.Add("Tất cả", "");
+            dt.Rows.Add(TT_HD_CHOXACNHAN, TT_HD_CHOXACNHAN);
+            dt.Rows.Add(TT_HD_HOANTHANH, TT_HD_HOANTHANH);
+            dt.Rows.Add(TT_HD_DAHUY, TT_HD_DAHUY);
+            return dt;
+        }
+        public static DataTable LayDanhSachHoaDon(string trangthai, DateTime tu, DateTime den, string tukhoa)
+        {
+            if (tu.Date > den.Date)
+                throw new Exception("Từ ngày không được lớn hơn đến ngày.");
+            return HoadonDAL.LayDanhSachHoaDon(trangthai, tu, den, (tukhoa ?? "").Trim());
+        }
+        public static decimal TinhTongTienDanhSach(DataTable dt)
+        {
+            decimal tong = 0;
+            foreach (DataRow r in dt.Rows)
+                tong += SoThuc(r["tongtien"]);
+            return tong;
+        }
+        public static DataRow LayThongTinHoaDon(string mahd)
+        {
+            if (string.IsNullOrWhiteSpace(mahd))
+                throw new Exception("Vui lòng chọn một hóa đơn.");
+            DataTable dt = HoadonDAL.LayHoaDon(mahd);
+            if (dt.Rows.Count == 0)
+                throw new Exception("Không tìm thấy hóa đơn " + mahd + ".");
+            return dt.Rows[0];
+        }
+        public static DataTable LayChiTietHoaDon(string mahd)
+        {
+            return HoadonDAL.LayChiTietHoaDon(mahd);
+        }
+        // Luồng phụ 2 (ca Lưu tạm): hủy hóa đơn tạm -> trạng thái "Đã hủy", bắt buộc nhập lý do.
+        // Chỉ hủy được hóa đơn "Chờ xác nhận". Hóa đơn hủy vẫn giữ lại để tra cứu.
+        public static void HuyHoaDonTam(string mahd, string lydohuy)
+        {
+            DataRow hd = LayThongTinHoaDon(mahd);
+            if (Convert.ToString(hd["trangthai"]) != TT_HD_CHOXACNHAN)
+                throw new Exception("Chỉ hủy được hóa đơn đang ở trạng thái \"" + TT_HD_CHOXACNHAN + "\".");
+            if (string.IsNullOrWhiteSpace(lydohuy))
+                throw new Exception("Vui lòng nhập lý do hủy đơn.");
+            if (lydohuy.Trim().Length > 255)
+                throw new Exception("Lý do hủy tối đa 255 ký tự.");
+            HoadonDAL.HuyHoaDon(mahd, lydohuy, TT_HD_CHOXACNHAN, TT_HD_DAHUY);
+        }
+        // Xác nhận hoàn tất: kiểm tra tồn, chuyển "Hoàn thành", tạo phiếu xuất (mỗi kho một phiếu), trừ tồn.
+        // Trả về danh sách mã phiếu xuất đã tạo. Thiếu hàng thì ném TonKhoKhongDuException, không thay đổi gì.
+        public static List<string> XacNhanHoaDon(string mahd)
+        {
+            if (!session.DaDangnhap())
+                throw new Exception("Phiên đăng nhập đã hết, vui lòng đăng nhập lại.");
+
+            DataRow hd = LayThongTinHoaDon(mahd);
+            if (Convert.ToString(hd["trangthai"]) != TT_HD_CHOXACNHAN)
+                throw new Exception("Chỉ xác nhận được hóa đơn đang ở trạng thái \"" + TT_HD_CHOXACNHAN + "\".");
+
+            DataTable ct = HoadonDAL.LayChiTietXuatKho(mahd, TT_NHAP_HOANTHANH);
+            if (ct.Rows.Count == 0)
+                throw new Exception("Hóa đơn " + mahd + " không có mặt hàng nào.");
+
+            // Luồng phụ 1: so với tồn thực tế tại thời điểm xuất kho
+            List<string> thieu = new List<string>();
+            foreach (DataRow r in ct.Rows)
+            {
+                int can = SoNguyen(r["soluong"]);
+                int ton = SoNguyen(r["soluongton"]);
+                if (can > ton)
+                    thieu.Add("- " + Convert.ToString(r["tenhang"]) + ": cần " + can + ", tồn kho còn " + ton);
+            }
+            if (thieu.Count > 0)
+                throw new TonKhoKhongDuException("Tồn kho không đủ để xuất:\n\n" + string.Join("\n", thieu) +
+                                                 "\n\nVui lòng báo khách hàng và điều chỉnh lại hóa đơn tạm.");
+
+            // Mỗi kho (vàng / bạc) một phiếu xuất, mã nối tiếp nhau
+            List<string> dsKho = new List<string>();
+            foreach (DataRow r in ct.Rows)
+            {
+                string makho = Convert.ToString(r["makho"]);
+                if (!dsKho.Contains(makho)) dsKho.Add(makho);
+            }
+            string maDau = Functions.SinhMa("phieu_xuat_kho", "maphieuxuat", "PX");
+            int soDau = int.Parse(maDau.Substring(2));
+            Dictionary<string, string> maPhieuTheoKho = new Dictionary<string, string>();
+            List<string> dsMaPhieu = new List<string>();
+            for (int i = 0; i < dsKho.Count; i++)
+            {
+                string ma = "PX" + (soDau + i).ToString("000");
+                maPhieuTheoKho.Add(dsKho[i], ma);
+                dsMaPhieu.Add(ma);
+            }
+
+            HoadonDAL.XacNhanVaXuatKho(mahd, TT_HD_CHOXACNHAN, TT_HD_HOANTHANH, TT_XUAT_HOANTHANH,
+                                       ct, maPhieuTheoKho);
+            return dsMaPhieu;
+        }
+        // Xuất danh sách hóa đơn đang hiển thị ra Excel (ClosedXML)
+        public static void XuatExcelDanhSach(DataTable dt, string duongDan, string tieuDe)
+        {
+            if (dt == null || dt.Rows.Count == 0)
+                throw new Exception("Không có dữ liệu để xuất.");
+
+            string[] tieuDeCot = { "Mã hóa đơn", "Khách hàng", "Số điện thoại", "Ngày lập",
+                                   "Nhân viên", "PT thanh toán", "Tổng tiền", "Trạng thái" };
+            string[] tenCot = { "mahd", "tenkh", "sdt", "ngaylap", "tennv", "ptthanhtoan", "tongtien", "trangthai" };
+
+            using (XLWorkbook wb = new XLWorkbook())
+            {
+                IXLWorksheet ws = wb.Worksheets.Add("HoaDon");
+                ws.Cell(1, 1).Value = tieuDe;
+                ws.Range(1, 1, 1, tenCot.Length).Merge().Style.Font.SetBold().Font.SetFontSize(14);
+
+                for (int c = 0; c < tieuDeCot.Length; c++)
+                {
+                    ws.Cell(3, c + 1).Value = tieuDeCot[c];
+                    ws.Cell(3, c + 1).Style.Font.SetBold();
+                }
+
+                for (int i = 0; i < dt.Rows.Count; i++)
+                {
+                    for (int c = 0; c < tenCot.Length; c++)
+                    {
+                        object v = dt.Rows[i][tenCot[c]];
+                        IXLCell o = ws.Cell(i + 4, c + 1);
+                        if (v == DBNull.Value) continue;
+                        if (tenCot[c] == "ngaylap")
+                        {
+                            o.Value = Convert.ToDateTime(v);
+                            o.Style.DateFormat.Format = "dd/MM/yyyy HH:mm";
+                        }
+                        else if (tenCot[c] == "tongtien")
+                        {
+                            o.Value = Convert.ToDouble(v);
+                            o.Style.NumberFormat.Format = "#,##0";
+                        }
+                        else
+                            o.Value = Convert.ToString(v);
+                    }
+                }
+
+                int dongTong = dt.Rows.Count + 4;
+                ws.Cell(dongTong, 6).Value = "Tổng cộng";
+                ws.Cell(dongTong, 6).Style.Font.SetBold();
+                ws.Cell(dongTong, 7).Value = Convert.ToDouble(TinhTongTienDanhSach(dt));
+                ws.Cell(dongTong, 7).Style.NumberFormat.Format = "#,##0";
+                ws.Cell(dongTong, 7).Style.Font.SetBold();
+
+                ws.Columns().AdjustToContents();
+                wb.SaveAs(duongDan);
+            }
         }
         // ===================== TIỆN ÍCH =====================
         private static decimal SoThuc(object o)

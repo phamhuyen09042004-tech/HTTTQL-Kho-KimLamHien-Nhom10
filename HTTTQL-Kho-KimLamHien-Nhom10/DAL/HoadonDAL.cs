@@ -57,7 +57,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.DAL
         public static DataTable LayHoaDon(string mahd)
         {
             string sql = "SELECT h.mahd, h.ngaylap, h.tongtien, h.trangthai, h.ptthanhtoan, " +
-                         "h.manv, n.tennv, h.makh, k.tenkh, k.diachi, k.sdt " +
+                         "h.manv, n.tennv, h.makh, k.tenkh, k.diachi, k.sdt, h.lydohuy " +
                          "FROM hoa_don h " +
                          "LEFT JOIN nhan_vien n ON h.manv = n.manv " +
                          "LEFT JOIN khach_hang k ON h.makh = k.makh " +
@@ -133,6 +133,142 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.DAL
                         new SqlParameter("@giaban", r["giaban"]),
                         new SqlParameter("@sl", r["soluong"]),
                         new SqlParameter("@thanhtien", r["thanhtien"]));
+                }
+
+                tran.Commit();
+            }
+            catch
+            {
+                tran.Rollback();
+                throw;
+            }
+            finally
+            {
+                Functions.Ngatketnoi();
+            }
+        }
+        // ===================== QUẢN LÝ HÓA ĐƠN =====================
+        // trangthai rỗng = tất cả, tukhoa rỗng = tất cả (tìm theo mã HĐ hoặc tên khách)
+        public static DataTable LayDanhSachHoaDon(string trangthai, DateTime tu, DateTime den, string tukhoa)
+        {
+            string sql = "SELECT h.mahd, k.tenkh, k.sdt, h.ngaylap, n.tennv, h.ptthanhtoan, h.tongtien, h.trangthai " +
+                         "FROM hoa_don h " +
+                         "LEFT JOIN khach_hang k ON h.makh = k.makh " +
+                         "LEFT JOIN nhan_vien n ON h.manv = n.manv " +
+                         "WHERE (@tt = '' OR h.trangthai = @tt) " +
+                         "AND CAST(h.ngaylap AS date) BETWEEN @tu AND @den " +
+                         "AND (@tk = '' OR h.mahd LIKE @like OR k.tenkh LIKE @like) " +
+                         "ORDER BY h.ngaylap DESC";
+            return Functions.GetDataToTableParam(sql,
+                new SqlParameter("@tt", trangthai ?? ""),
+                new SqlParameter("@tu", SqlDbType.Date) { Value = tu.Date },
+                new SqlParameter("@den", SqlDbType.Date) { Value = den.Date },
+                new SqlParameter("@tk", tukhoa ?? ""),
+                new SqlParameter("@like", "%" + (tukhoa ?? "") + "%"));
+        }
+        // Chi tiết hóa đơn để xuất kho: kèm kho, tồn hiện tại và giá vốn của lần nhập gần nhất
+        // (chưa từng nhập thì lấy giá vốn bình quân trong hang_hoa)
+        public static DataTable LayChiTietXuatKho(string mahd, string ttNhap)
+        {
+            string sql = "SELECT c.mahang, h.tenhang, h.makho, h.soluongton, c.soluong, " +
+                         "c.tl_sp, c.tl_vang_bac, c.tl_da, ISNULL(n.dongianhap, h.dongiavonbq) AS dongiavon " +
+                         "FROM ct_hoa_don c " +
+                         "JOIN hang_hoa h ON c.mahang = h.mahang " +
+                         "OUTER APPLY (SELECT TOP 1 x.dongianhap FROM ct_phieu_nhap x " +
+                         "             JOIN phieu_nhap_kho p ON x.maphieunhap = p.maphieunhap " +
+                         "             WHERE x.mahang = c.mahang AND p.trangthai = @ttnhap " +
+                         "             ORDER BY p.ngaynhap DESC) n " +
+                         "WHERE c.mahd = @mahd " +
+                         "ORDER BY h.makho, c.mahang";
+            return Functions.GetDataToTableParam(sql,
+                new SqlParameter("@mahd", mahd),
+                new SqlParameter("@ttnhap", ttNhap));
+        }
+        // Hủy hóa đơn: chuyển sang ttHuy và lưu lý do (chỉ khi còn ở trạng thái ttCho). Không đụng tới tồn kho.
+        public static void HuyHoaDon(string mahd, string lydohuy, string ttCho, string ttHuy)
+        {
+            Functions.Ketnoi();
+            SqlTransaction tran = Functions.Conn.BeginTransaction();
+            try
+            {
+                int soDong = ChayLenh("UPDATE hoa_don SET trangthai = @moi, lydohuy = @lydo " +
+                                      "WHERE mahd = @mahd AND trangthai = @cu", tran,
+                    new SqlParameter("@moi", ttHuy),
+                    new SqlParameter("@lydo", string.IsNullOrWhiteSpace(lydohuy) ? (object)DBNull.Value : lydohuy.Trim()),
+                    new SqlParameter("@mahd", mahd),
+                    new SqlParameter("@cu", ttCho));
+                if (soDong == 0)
+                    throw new Exception("Hóa đơn " + mahd + " không còn ở trạng thái \"" + ttCho + "\".");
+
+                tran.Commit();
+            }
+            catch
+            {
+                tran.Rollback();
+                throw;
+            }
+            finally
+            {
+                Functions.Ngatketnoi();
+            }
+        }
+        // Xác nhận hóa đơn + tạo phiếu xuất (mỗi kho một phiếu) + trừ tồn, tất cả trong một transaction.
+        // chitiet: kết quả LayChiTietXuatKho. maPhieuTheoKho: makho -> mã phiếu xuất.
+        public static void XacNhanVaXuatKho(string mahd, string ttCho, string ttDaXacNhan, string ttXuat,
+                                            DataTable chitiet, Dictionary<string, string> maPhieuTheoKho)
+        {
+            Functions.Ketnoi();
+            SqlTransaction tran = Functions.Conn.BeginTransaction();
+            try
+            {
+                int soDong = ChayLenh("UPDATE hoa_don SET trangthai = @moi WHERE mahd = @mahd AND trangthai = @cu", tran,
+                    new SqlParameter("@moi", ttDaXacNhan),
+                    new SqlParameter("@mahd", mahd),
+                    new SqlParameter("@cu", ttCho));
+                if (soDong == 0)
+                    throw new Exception("Hóa đơn " + mahd + " không còn ở trạng thái \"" + ttCho + "\".");
+
+                foreach (KeyValuePair<string, string> kp in maPhieuTheoKho)
+                {
+                    int soMatHang = 0;
+                    decimal tienVon = 0;
+                    foreach (DataRow r in chitiet.Rows)
+                    {
+                        if (Convert.ToString(r["makho"]) != kp.Key) continue;
+                        soMatHang++;
+                        tienVon += Convert.ToDecimal(r["dongiavon"]) * Convert.ToInt32(r["soluong"]);
+                    }
+
+                    ChayLenh("INSERT INTO phieu_xuat_kho (maphieuxuat, ngayxuat, tongmathang, trangthai, thanhtienvon, mahd) " +
+                             "VALUES (@ma, GETDATE(), @somh, @tt, @von, @mahd)", tran,
+                        new SqlParameter("@ma", kp.Value),
+                        new SqlParameter("@somh", soMatHang),
+                        new SqlParameter("@tt", ttXuat),
+                        new SqlParameter("@von", Math.Round(tienVon, 2)),
+                        new SqlParameter("@mahd", mahd));
+
+                    foreach (DataRow r in chitiet.Rows)
+                    {
+                        if (Convert.ToString(r["makho"]) != kp.Key) continue;
+
+                        ChayLenh("INSERT INTO ct_phieu_xuat (maphieuxuat, mahang, tl_sp, tl_vang_bac, tl_da, soluong, dongiavon) " +
+                                 "VALUES (@ma, @mahang, @tlsp, @tlvb, @tlda, @sl, @von)", tran,
+                            new SqlParameter("@ma", kp.Value),
+                            new SqlParameter("@mahang", r["mahang"]),
+                            new SqlParameter("@tlsp", r["tl_sp"]),
+                            new SqlParameter("@tlvb", r["tl_vang_bac"]),
+                            new SqlParameter("@tlda", r["tl_da"]),
+                            new SqlParameter("@sl", r["soluong"]),
+                            new SqlParameter("@von", Math.Round(Convert.ToDecimal(r["dongiavon"]), 2)));
+
+                        // Chỉ trừ khi còn đủ hàng (chặn trường hợp người khác vừa bán mất)
+                        int daTru = ChayLenh("UPDATE hang_hoa SET soluongton = soluongton - @sl " +
+                                             "WHERE mahang = @mahang AND soluongton >= @sl", tran,
+                            new SqlParameter("@sl", r["soluong"]),
+                            new SqlParameter("@mahang", r["mahang"]));
+                        if (daTru == 0)
+                            throw new Exception("Tồn kho của \"" + Convert.ToString(r["tenhang"]) + "\" không đủ để xuất.");
+                    }
                 }
 
                 tran.Commit();
