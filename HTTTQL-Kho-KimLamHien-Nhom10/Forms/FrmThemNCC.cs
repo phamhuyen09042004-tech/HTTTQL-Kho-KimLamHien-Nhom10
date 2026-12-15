@@ -5,6 +5,7 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using HTTTQL_Kho_KimLamHien_Nhom10.Class;
+using HTTTQL_Kho_KimLamHien_Nhom10.BLL;
 
 namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
 {
@@ -12,6 +13,10 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
     {
         private string cheDo = "THEM";
         private string maNCCSua = "";
+
+        // Giá trị ban đầu, để biết người dùng đã sửa gì chưa
+        private string tenGoc = "", sdtGoc = "", diachiGoc = "";
+        private bool daLuu = false;
 
         public string MaNCCMoi = "";
         public string TenNCCMoi = "";
@@ -46,14 +51,29 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 pic1.SizeMode = PictureBoxSizeMode.Zoom;
             }
 
+            // Chỉ Quản lý kho và Giám đốc được thêm / sửa nhà cung cấp
+            if (!NguonnhapBLL.DuocQuanLy())
+            {
+                MessageBox.Show("Chỉ Quản lý kho và Giám đốc được thêm / sửa nhà cung cấp.", "Thông báo",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                daLuu = true;   // đóng luôn, không hỏi
+                this.BeginInvoke(new Action(this.Close));
+                return;
+            }
+
+            txtNCC.MaxLength = 100;
+            txtDiachi.MaxLength = 255;
             lblCanhbao.Visible = false;
             lblCanhbao.Text = "⚠ Nhà cung cấp đã tồn tại!";
+
+            this.FormClosing -= FrmThemNCC_FormClosing;
+            this.FormClosing += FrmThemNCC_FormClosing;
 
             if (cheDo == "SUA")
             {
                 this.Text = "Sửa nhà cung cấp";
                 label1.Text = "SỬA NHÀ CUNG CẤP";
-                LoadThongTin();
+                if (!LoadThongTin()) return;
             }
             else
             {
@@ -61,7 +81,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 label1.Text = "THÊM NHÀ CUNG CẤP";
             }
 
-            txtNCC.Focus();
+            this.ActiveControl = txtNCC;
         }
 
         // Tự động sinh mã nhà cung cấp mới: NCC001, NCC002...
@@ -70,17 +90,11 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             string maMoi = "NCC001";
             try
             {
-                string sql = "SELECT TOP 1 mancc FROM nha_cung_cap WHERE mancc LIKE 'NCC%' ORDER BY mancc DESC";
-                DataTable dt = Functions.GetDataToTable(sql);
-                if (dt != null && dt.Rows.Count > 0)
-                {
-                    string maCu = dt.Rows[0]["mancc"].ToString().Trim();
-                    string soStr = maCu.Substring(3);
-                    if (int.TryParse(soStr, out int so))
-                    {
-                        maMoi = "NCC" + (so + 1).ToString("D3");
-                    }
-                }
+                string sql = @"SELECT ISNULL(MAX(TRY_CAST(SUBSTRING(mancc, 4, 10) AS INT)), 0)
+                               FROM nha_cung_cap
+                               WHERE mancc LIKE 'NCC%'";
+                int so = Convert.ToInt32(Functions.ExecuteScalarParam(sql) ?? 0);
+                maMoi = "NCC" + (so + 1).ToString("D3");
             }
             catch
             {
@@ -89,18 +103,34 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             return maMoi;
         }
 
-        // Kiểm tra trùng tên nhà cung cấp trong CSDL
+        // Kiểm tra trùng tên nhà cung cấp trong CSDL (không phân biệt hoa thường, bỏ khoảng trắng 2 đầu)
         private bool KiemTraTenTrung(string tenNCC)
         {
             try
             {
-                string sql = $"SELECT COUNT(*) FROM nha_cung_cap WHERE tenncc = N'{tenNCC}'";
-                if (cheDo == "SUA")
-                {
-                    sql += $" AND mancc <> '{maNCCSua}'";
-                }
-                int count = Convert.ToInt32(Functions.ExecuteScalarParam(sql) ?? 0);
-                return count > 0;
+                string sql = @"SELECT COUNT(*) FROM nha_cung_cap
+                               WHERE LTRIM(RTRIM(tenncc)) = @ten AND mancc <> @ma";
+                object kq = Functions.ExecuteScalarParam(sql,
+                    new SqlParameter("@ten", tenNCC),
+                    new SqlParameter("@ma", cheDo == "SUA" ? maNCCSua : ""));
+                return Convert.ToInt32(kq ?? 0) > 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        // Số điện thoại đã thuộc nhà cung cấp khác chưa
+        private bool KiemTraSDTTrung(string sdt)
+        {
+            try
+            {
+                string sql = "SELECT COUNT(*) FROM nha_cung_cap WHERE sdt = @sdt AND mancc <> @ma";
+                object kq = Functions.ExecuteScalarParam(sql,
+                    new SqlParameter("@sdt", sdt),
+                    new SqlParameter("@ma", cheDo == "SUA" ? maNCCSua : ""));
+                return Convert.ToInt32(kq ?? 0) > 0;
             }
             catch
             {
@@ -125,29 +155,42 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             lblCanhbao.Visible = false;
         }
 
-        private void LoadThongTin()
+        private string LaySDT()
+        {
+            return mskSDT.Text.Replace("(", "").Replace(")", "").Replace("-", "").Replace(" ", "").Replace("_", "").Trim();
+        }
+
+        private bool LoadThongTin()
         {
             try
             {
-                string sql = $"SELECT mancc, tenncc, sdt, diachi FROM nha_cung_cap WHERE mancc = '{maNCCSua}'";
-                DataTable dt = Functions.GetDataToTable(sql);
+                string sql = "SELECT mancc, tenncc, sdt, diachi FROM nha_cung_cap WHERE mancc = @ma";
+                DataTable dt = Functions.GetDataToTableParam(sql, new SqlParameter("@ma", maNCCSua));
 
                 if (dt == null || dt.Rows.Count == 0)
                 {
                     MessageBox.Show("Không tìm thấy thông tin nhà cung cấp!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    this.Close();
-                    return;
+                    daLuu = true;
+                    this.BeginInvoke(new Action(this.Close));
+                    return false;
                 }
 
                 DataRow row = dt.Rows[0];
-                txtNCC.Text = row["tenncc"].ToString();
-                mskSDT.Text = row["sdt"].ToString();
-                txtDiachi.Text = row["diachi"].ToString();
+                txtNCC.Text = row["tenncc"].ToString().Trim();
+                mskSDT.Text = row["sdt"].ToString().Trim();
+                txtDiachi.Text = row["diachi"].ToString().Trim();
+
+                tenGoc = txtNCC.Text;
+                sdtGoc = LaySDT();
+                diachiGoc = txtDiachi.Text;
+                return true;
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Lỗi lấy thông tin: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                this.Close();
+                daLuu = true;
+                this.BeginInvoke(new Action(this.Close));
+                return false;
             }
         }
 
@@ -155,9 +198,9 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
         {
             string tenNCC = txtNCC.Text.Trim();
             string diaChi = txtDiachi.Text.Trim();
-            string rawSDT = mskSDT.Text.Replace("(", "").Replace(")", "").Replace("-", "").Replace(" ", "").Replace("_", "").Trim();
+            string rawSDT = LaySDT();
 
-            // 1. Kiểm tra tên nhà cung cấp
+            // 1. Kiểm tra bắt buộc nhập tên nhà cung cấp
             if (string.IsNullOrEmpty(tenNCC))
             {
                 MessageBox.Show("Vui lòng nhập tên nhà cung cấp!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -165,8 +208,8 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 return;
             }
 
-            // 2. Kiểm tra tên trùng
-            if (lblCanhbao.Visible || KiemTraTenTrung(tenNCC))
+            // 2. Kiểm tra tên nhà cung cấp đã tồn tại
+            if (KiemTraTenTrung(tenNCC))
             {
                 MessageBox.Show("Tên nhà cung cấp đã tồn tại, vui lòng nhập tên khác!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 lblCanhbao.Visible = true;
@@ -174,7 +217,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 return;
             }
 
-            // 3. Kiểm tra số điện thoại (bắt buộc đủ 10 chữ số)
+            // 3. Kiểm tra số điện thoại: đủ 10 số, bắt đầu bằng 0, không trùng nhà cung cấp khác
             if (string.IsNullOrEmpty(rawSDT))
             {
                 MessageBox.Show("Vui lòng nhập số điện thoại!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -182,9 +225,23 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 return;
             }
 
-            if (!mskSDT.MaskFull || rawSDT.Length < 10)
+            if (!mskSDT.MaskFull || rawSDT.Length != 10)
             {
                 MessageBox.Show("Số điện thoại chưa nhập đủ 10 số. Vui lòng nhập đầy đủ!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                mskSDT.Focus();
+                return;
+            }
+
+            if (rawSDT[0] != '0')
+            {
+                MessageBox.Show("Số điện thoại phải bắt đầu bằng số 0!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                mskSDT.Focus();
+                return;
+            }
+
+            if (KiemTraSDTTrung(rawSDT))
+            {
+                MessageBox.Show("Số điện thoại đã được dùng cho nhà cung cấp khác!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 mskSDT.Focus();
                 return;
             }
@@ -197,6 +254,16 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 return;
             }
 
+            // Sửa mà không đổi gì thì đóng luôn
+            if (cheDo == "SUA" && !CoThayDoi())
+            {
+                MessageBox.Show("Thông tin nhà cung cấp không có thay đổi.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                daLuu = true;
+                this.DialogResult = DialogResult.Cancel;
+                this.Close();
+                return;
+            }
+
             // 5. Lưu vào Database
             try
             {
@@ -206,36 +273,35 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                     string sqlInsert = @"INSERT INTO nha_cung_cap (mancc, tenncc, sdt, diachi, trangthai)
                                          VALUES (@mancc, @tenncc, @sdt, @diachi, N'Hoạt động')";
 
-                    SqlParameter[] prms = new SqlParameter[]
-                    {
+                    Functions.ExecuteNonQueryParam(sqlInsert,
                         new SqlParameter("@mancc", maMoi),
                         new SqlParameter("@tenncc", tenNCC),
                         new SqlParameter("@sdt", rawSDT),
-                        new SqlParameter("@diachi", diaChi)
-                    };
-
-                    Functions.ExecuteNonQueryParam(sqlInsert, prms);
+                        new SqlParameter("@diachi", diaChi));
 
                     MaNCCMoi = maMoi;
                     TenNCCMoi = tenNCC;
 
-                    MessageBox.Show("Thêm nhà cung cấp mới thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Thêm nhà cung cấp mới thành công!\nMã nhà cung cấp: " + maMoi, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
                 {
                     string sqlUpdate = @"UPDATE nha_cung_cap 
                                          SET tenncc = @tenncc, sdt = @sdt, diachi = @diachi 
-                                         WHERE mancc = @mancc";
+                                         WHERE mancc = @mancc;
+                                         SELECT @@ROWCOUNT;";
 
-                    SqlParameter[] prms = new SqlParameter[]
-                    {
+                    object kq = Functions.ExecuteScalarParam(sqlUpdate,
                         new SqlParameter("@mancc", maNCCSua),
                         new SqlParameter("@tenncc", tenNCC),
                         new SqlParameter("@sdt", rawSDT),
-                        new SqlParameter("@diachi", diaChi)
-                    };
+                        new SqlParameter("@diachi", diaChi));
 
-                    Functions.ExecuteNonQueryParam(sqlUpdate, prms);
+                    if (Convert.ToInt32(kq ?? 0) == 0)
+                    {
+                        MessageBox.Show("Nhà cung cấp không còn tồn tại, không thể cập nhật!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
 
                     MaNCCMoi = maNCCSua;
                     TenNCCMoi = tenNCC;
@@ -243,6 +309,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                     MessageBox.Show("Cập nhật nhà cung cấp thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
 
+                daLuu = true;
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }
@@ -252,30 +319,31 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             }
         }
 
-        private bool IsDataChanged()
+        // Thêm: có nhập gì chưa. Sửa: có khác giá trị ban đầu không.
+        private bool CoThayDoi()
         {
-            if (!string.IsNullOrEmpty(txtNCC.Text.Trim())) return true;
-            string rawSDT = mskSDT.Text.Replace("(", "").Replace(")", "").Replace("-", "").Replace(" ", "").Replace("_", "").Trim();
-            if (!string.IsNullOrEmpty(rawSDT)) return true;
-            if (!string.IsNullOrEmpty(txtDiachi.Text.Trim())) return true;
-            return false;
+            return txtNCC.Text.Trim() != tenGoc
+                || LaySDT() != sdtGoc
+                || txtDiachi.Text.Trim() != diachiGoc;
         }
 
         private void btnHuy_Click(object sender, EventArgs e)
         {
-            if (!IsDataChanged())
+            this.Close();   // hỏi xác nhận trong FormClosing
+        }
+
+        // Bấm Hủy hoặc dấu X: còn dữ liệu chưa lưu thì hỏi lại
+        private void FrmThemNCC_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (daLuu || !CoThayDoi()) return;
+
+            if (MessageBox.Show("Dữ liệu đã nhập chưa được lưu. Bạn có muốn hủy không?", "Xác nhận",
+                MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK)
             {
-                this.DialogResult = DialogResult.Cancel;
-                this.Close();
+                e.Cancel = true;
                 return;
             }
-
-            if (MessageBox.Show("Dữ liệu đã nhập chưa được lưu. Bạn có muốn hủy không?", "Thông báo",
-                MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.OK)
-            {
-                this.DialogResult = DialogResult.Cancel;
-                this.Close();
-            }
+            this.DialogResult = DialogResult.Cancel;
         }
     }
 }

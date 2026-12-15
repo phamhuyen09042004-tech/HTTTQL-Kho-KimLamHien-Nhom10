@@ -17,22 +17,30 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.DAL
         private static string CotMa(bool laNCC) { return laNCC ? "mancc" : "maxuong"; }
         private static string CotTen(bool laNCC) { return laNCC ? "tenncc" : "tenxuong"; }
 
-        // tukhoa: mã hoặc tên. trangthai rỗng = tất cả.
+        // Ký tự đặc biệt của LIKE (%, _, [) được hiểu đúng là chữ, vd. mã "NCC_T01"
+        private static string ChuoiLike(string s)
+        {
+            return "%" + (s ?? "").Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]") + "%";
+        }
+        // tenTK: tìm theo tên, maTK: tìm theo mã (rỗng = bỏ qua). trangthai rỗng = tất cả.
         // Cột: ma, ten, sdt, diachi, trangthai, sophieunhap (số phiếu nhập chưa hủy từ đơn vị này)
-        public static DataTable LayDanhSach(bool laNCC, string tukhoa, string trangthai, string ttNhapHuy)
+        public static DataTable LayDanhSach(bool laNCC, string tenTK, string maTK, string trangthai, string ttNhapHuy)
         {
             string ma = CotMa(laNCC), ten = CotTen(laNCC);
             string sql = "SELECT d." + ma + " AS ma, d." + ten + " AS ten, d.sdt, d.diachi, d.trangthai, " +
                          "(SELECT COUNT(*) FROM phieu_nhap_kho p WHERE p." + ma + " = d." + ma +
                          " AND p.trangthai <> @huy) AS sophieunhap " +
                          "FROM " + Bang(laNCC) + " d " +
-                         "WHERE (@tk = '' OR d." + ma + " LIKE @like OR d." + ten + " LIKE @like) " +
+                         "WHERE (@ten = '' OR d." + ten + " LIKE @likeTen) " +
+                         "AND (@ma = '' OR d." + ma + " LIKE @likeMa) " +
                          "AND (@tt = '' OR d.trangthai = @tt) " +
                          "ORDER BY d." + ten;
             return Functions.GetDataToTableParam(sql,
                 new SqlParameter("@huy", ttNhapHuy),
-                new SqlParameter("@tk", tukhoa ?? ""),
-                new SqlParameter("@like", "%" + (tukhoa ?? "") + "%"),
+                new SqlParameter("@ten", tenTK ?? ""),
+                new SqlParameter("@likeTen", ChuoiLike(tenTK)),
+                new SqlParameter("@ma", maTK ?? ""),
+                new SqlParameter("@likeMa", ChuoiLike(maTK)),
                 new SqlParameter("@tt", trangthai ?? ""));
         }
         // Số đơn đề xuất của đơn vị đang ở một trong 3 trạng thái chưa nhập kho
