@@ -125,6 +125,7 @@
     <Compile Include="BLL\PhieudexuatBLL.cs" />
     <Compile Include="BLL\PhieunhapBLL.cs" />
     <Compile Include="BLL\PhieuxuatBLL.cs" />
+    <Compile Include="BLL\YeucaukiemkeBLL.cs" />
     <Compile Include="Class\Functions.cs" />
     <Compile Include="Class\Hopthoai.cs" />
     <Compile Include="Class\Khoitaoservice.cs" />
@@ -139,6 +140,7 @@
     <Compile Include="DAL\PhieudexuatDAL.cs" />
     <Compile Include="DAL\PhieunhapDAL.cs" />
     <Compile Include="DAL\PhieuxuatDAL.cs" />
+    <Compile Include="DAL\YeucaukiemkeDAL.cs" />
     <Compile Include="Forms\FrmBaocaobanchay.cs">
       <SubType>Form</SubType>
     </Compile>
