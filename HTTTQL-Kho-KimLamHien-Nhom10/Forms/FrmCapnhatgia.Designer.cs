@@ -116,6 +116,8 @@
             this.lstLoaihang.Name = "lstLoaihang";
             this.lstLoaihang.Size = new System.Drawing.Size(480, 274);
             this.lstLoaihang.TabIndex = 43;
+            this.lstLoaihang.DrawItem += new System.Windows.Forms.DrawItemEventHandler(this.lstLoaihang_DrawItem);
+            this.lstLoaihang.SelectedIndexChanged += new System.EventHandler(this.lstLoaihang_SelectedIndexChanged);
             // 
             // label4
             // 
@@ -209,6 +211,7 @@
             this.btnLuu.Size = new System.Drawing.Size(198, 76);
             this.btnLuu.TabIndex = 36;
             this.btnLuu.Text = "Lưu giá";
+            this.btnLuu.Click += new System.EventHandler(this.btnLuu_Click);
             // 
             // btnHuy
             // 
@@ -226,6 +229,7 @@
             this.btnHuy.Size = new System.Drawing.Size(198, 67);
             this.btnHuy.TabIndex = 38;
             this.btnHuy.Text = "Hủy";
+            this.btnHuy.Click += new System.EventHandler(this.btnHuy_Click);
             // 
             // label7
             // 
@@ -290,6 +294,7 @@
             this.txtLoinhuanmoi.SelectedText = "";
             this.txtLoinhuanmoi.Size = new System.Drawing.Size(539, 56);
             this.txtLoinhuanmoi.TabIndex = 38;
+            this.txtLoinhuanmoi.TextChanged += new System.EventHandler(this.txtLoinhuanmoi_TextChanged);
             // 
             // txtGiamoi
             // 
@@ -315,6 +320,7 @@
             this.txtGiamoi.SelectedText = "";
             this.txtGiamoi.Size = new System.Drawing.Size(539, 53);
             this.txtGiamoi.TabIndex = 37;
+            this.txtGiamoi.TextChanged += new System.EventHandler(this.txtGiamoi_TextChanged);
             // 
             // label3
             // 
@@ -481,6 +487,7 @@
             this.btnQuaylai.Name = "btnQuaylai";
             this.btnQuaylai.Size = new System.Drawing.Size(67, 68);
             this.btnQuaylai.TabIndex = 13;
+            this.btnQuaylai.Click += new System.EventHandler(this.btnQuaylai_Click);
             // 
             // guna2HtmlLabel6
             // 

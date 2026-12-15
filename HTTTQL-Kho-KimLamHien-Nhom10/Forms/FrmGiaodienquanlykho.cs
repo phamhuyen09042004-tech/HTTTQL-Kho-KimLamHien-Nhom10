@@ -154,7 +154,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             // --- Menu trái ---
             GanClick(btnTaodonNH, () => new FrmTaodondexuatnhap());        // Tạo đơn nhập hàng (phiếu đề xuất nhập)
             GanClick(btnTaoPNK, () => new FrmTaophieunhap());          // Tạo phiếu nhập kho
-            GanClick(btnTaoPKK, () => new FrmKetquakiemke());          // Tạo phiếu kiểm kê
+            GanClick(btnTaoPKK, () => new FrmChonkhokiemke());          // Tạo phiếu kiểm kê
             GanClick(btnQlyxuong, () => new FrmQuanlyxuong());        // Quản lý xưởng
             GanClick(btnQlyNCC, () => new FrmQuanlyNCC());          // Quản lý nhà cung cấp
             GanClick(btnQlyPNK, () => new FrmQuanlyphieunhap());          // Quản lý phiếu nhập kho
