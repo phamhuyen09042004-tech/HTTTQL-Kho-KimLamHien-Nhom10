@@ -117,6 +117,7 @@
   <ItemGroup>
     <Compile Include="BLL\BaocaoBLL.cs" />
     <Compile Include="BLL\GiaodienBLL.cs" />
+    <Compile Include="BLL\HanghoaBLL.cs" />
     <Compile Include="BLL\HoadonBLL.cs" />
     <Compile Include="BLL\KiemkeBLL.cs" />
     <Compile Include="BLL\NguoidungBLL.cs" />
@@ -130,6 +131,7 @@
     <Compile Include="Class\session.cs" />
     <Compile Include="DAL\BaocaoDAL.cs" />
     <Compile Include="DAL\GiaodienDAL.cs" />
+    <Compile Include="DAL\HanghoaDAL.cs" />
     <Compile Include="DAL\HoadonDAL.cs" />
     <Compile Include="DAL\KiemkeDAL.cs" />
     <Compile Include="DAL\NguoidungDAL.cs" />

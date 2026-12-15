@@ -194,6 +194,7 @@
             this.btnQuaylai.Name = "btnQuaylai";
             this.btnQuaylai.Size = new System.Drawing.Size(67, 60);
             this.btnQuaylai.TabIndex = 13;
+            this.btnQuaylai.Click += new System.EventHandler(this.btnQuaylai_Click);
             // 
             // picBia
             // 
@@ -260,6 +261,7 @@
             this.btnXem.Size = new System.Drawing.Size(207, 66);
             this.btnXem.TabIndex = 14;
             this.btnXem.Text = "Xem";
+            this.btnXem.Click += new System.EventHandler(this.btnXem_Click);
             // 
             // btnThem
             // 
@@ -279,6 +281,7 @@
             this.btnThem.Size = new System.Drawing.Size(207, 66);
             this.btnThem.TabIndex = 1;
             this.btnThem.Text = "Thêm";
+            this.btnThem.Click += new System.EventHandler(this.btnThem_Click);
             // 
             // guna2Panel2
             // 
@@ -311,6 +314,7 @@
             this.btnKhoa.Size = new System.Drawing.Size(207, 66);
             this.btnKhoa.TabIndex = 4;
             this.btnKhoa.Text = "Khóa";
+            this.btnKhoa.Click += new System.EventHandler(this.btnKhoa_Click);
             // 
             // btnSua
             // 
@@ -334,6 +338,7 @@
             this.btnSua.Size = new System.Drawing.Size(207, 66);
             this.btnSua.TabIndex = 5;
             this.btnSua.Text = "Sửa";
+            this.btnSua.Click += new System.EventHandler(this.btnSua_Click);
             // 
             // btnXuat
             // 
@@ -356,6 +361,7 @@
             this.btnXuat.Size = new System.Drawing.Size(207, 66);
             this.btnXuat.TabIndex = 3;
             this.btnXuat.Text = "Xuất Excel";
+            this.btnXuat.Click += new System.EventHandler(this.btnXuat_Click);
             // 
             // dtgridSp
             // 
@@ -403,6 +409,7 @@
             this.dtgridSp.ThemeStyle.RowsStyle.Height = 40;
             this.dtgridSp.ThemeStyle.RowsStyle.SelectionBackColor = System.Drawing.Color.MistyRose;
             this.dtgridSp.ThemeStyle.RowsStyle.SelectionForeColor = System.Drawing.Color.Black;
+            this.dtgridSp.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dtgridSp_CellClick);
             // 
             // guna2ShadowPanel1
             // 
@@ -471,6 +478,7 @@
             this.cboLoaihang.Name = "cboLoaihang";
             this.cboLoaihang.Size = new System.Drawing.Size(555, 36);
             this.cboLoaihang.TabIndex = 17;
+            this.cboLoaihang.SelectedIndexChanged += new System.EventHandler(this.cboLoaihang_SelectedIndexChanged);
             // 
             // btnTimkiem
             // 
@@ -490,6 +498,7 @@
             this.btnTimkiem.Name = "btnTimkiem";
             this.btnTimkiem.Size = new System.Drawing.Size(65, 64);
             this.btnTimkiem.TabIndex = 2;
+            this.btnTimkiem.Click += new System.EventHandler(this.btnTimkiem_Click);
             // 
             // txtMahang
             // 
