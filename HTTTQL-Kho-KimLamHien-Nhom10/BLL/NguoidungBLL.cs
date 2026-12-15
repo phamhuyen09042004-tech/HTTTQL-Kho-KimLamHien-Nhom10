@@ -1,12 +1,13 @@
-﻿using System;
+﻿using HTTTQL_Kho_KimLamHien_Nhom10.Class;
+using HTTTQL_Kho_KimLamHien_Nhom10.DAL;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Data;
 using System.Data.SqlClient;
-using HTTTQL_Kho_KimLamHien_Nhom10.Class;
-using HTTTQL_Kho_KimLamHien_Nhom10.DAL;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 
 namespace HTTTQL_Kho_KimLamHien_Nhom10.BLL
 {
@@ -130,6 +131,61 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.BLL
 
             string hash = BCrypt.Net.BCrypt.HashPassword(moi, workFactor: 12);
             NguoidungDAL.CapNhatMatKhau(tendn, hash, false);
+        }
+        public static string SinhMaMoi()
+        {
+            return NguoidungDAL.SinhMaMoi();
+        }
+
+        public static DataTable LayChiTiet(string ma)
+        {
+            return NguoidungDAL.LayTheoMa(ma);
+        }
+
+        public static string TaoMatKhauTam()
+        {
+            return Functions.TaoMatKhauNgauNhien();
+        }
+
+        // Kiểm tra dữ liệu nhập chung cho Thêm và Sửa. Sai thì ném Exception.
+        private static string KiemTraDuLieu(string tennv, string chucvu, string sdt, string diachi, string email)
+        {
+            if (string.IsNullOrWhiteSpace(tennv)) throw new Exception("Họ tên không được để trống.");
+            if (string.IsNullOrWhiteSpace(chucvu)) throw new Exception("Vui lòng chọn chức vụ.");
+
+            string soDT = Regex.Replace(sdt ?? "", @"\D", "");   // chỉ giữ chữ số
+            if (!Regex.IsMatch(soDT, @"^0\d{9}$"))
+                throw new Exception("Số điện thoại phải đủ 10 chữ số và bắt đầu bằng 0.");
+
+            if (string.IsNullOrWhiteSpace(diachi)) throw new Exception("Địa chỉ không được để trống.");
+            if (string.IsNullOrWhiteSpace(email)) throw new Exception("Email không được để trống.");
+            if (!Regex.IsMatch(email.Trim(), @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+                throw new Exception("Email không đúng định dạng.");
+
+            return soDT;
+        }
+
+        public static void ThemNhanVien(string manv, string tennv, string chucvu, string sdt,
+                                        string diachi, string email, string tendn, string matkhautam)
+        {
+            string soDT = KiemTraDuLieu(tennv, chucvu, sdt, diachi, email);
+
+            tendn = (tendn ?? "").Trim();
+            if (tendn == "") throw new Exception("Tên đăng nhập không được để trống.");
+            if (!Regex.IsMatch(tendn, @"^[A-Za-z0-9_.]+$"))
+                throw new Exception("Tên đăng nhập chỉ gồm chữ không dấu, số, dấu chấm hoặc gạch dưới.");
+            if (NguoidungDAL.DemTenDangNhap(tendn) > 0)
+                throw new Exception("Tên đăng nhập này đã tồn tại.");
+
+            string hash = BCrypt.Net.BCrypt.HashPassword(matkhautam, workFactor: 12);
+            NguoidungDAL.ThemNhanVien(manv, tennv.Trim(), chucvu, soDT, diachi.Trim(), email.Trim(), tendn, hash);
+        }
+
+        public static void CapNhatThongTin(string manv, string tennv, string chucvu,
+                                           string sdt, string diachi, string email)
+        {
+            string soDT = KiemTraDuLieu(tennv, chucvu, sdt, diachi, email);
+            NguoidungDAL.CapNhatThongTin(manv, tennv.Trim(), chucvu, soDT, diachi.Trim(), email.Trim());
         }
     }
 }
