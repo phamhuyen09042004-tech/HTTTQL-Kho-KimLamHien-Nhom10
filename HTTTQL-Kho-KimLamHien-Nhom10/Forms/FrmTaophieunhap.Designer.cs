@@ -75,6 +75,7 @@
             this.guna2Panel3 = new Guna.UI2.WinForms.Guna2Panel();
             this.label2 = new System.Windows.Forms.Label();
             this.guna2ShadowPanel2 = new Guna.UI2.WinForms.Guna2ShadowPanel();
+            this.lblTongtien = new System.Windows.Forms.Label();
             this.lblThongbao = new System.Windows.Forms.Label();
             this.lblThongbao1 = new System.Windows.Forms.Label();
             this.dtgridNhapkho = new Guna.UI2.WinForms.Guna2DataGridView();
@@ -317,6 +318,7 @@
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.guna2ShadowPanel2.BackColor = System.Drawing.Color.Transparent;
+            this.guna2ShadowPanel2.Controls.Add(this.lblTongtien);
             this.guna2ShadowPanel2.Controls.Add(this.lblThongbao);
             this.guna2ShadowPanel2.Controls.Add(this.lblThongbao1);
             this.guna2ShadowPanel2.Controls.Add(this.dtgridNhapkho);
@@ -328,6 +330,20 @@
             this.guna2ShadowPanel2.ShadowShift = 7;
             this.guna2ShadowPanel2.Size = new System.Drawing.Size(911, 574);
             this.guna2ShadowPanel2.TabIndex = 25;
+            // 
+            // lblTongtien
+            // 
+            this.lblTongtien.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblTongtien.AutoSize = true;
+            this.lblTongtien.BackColor = System.Drawing.Color.Transparent;
+            this.lblTongtien.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTongtien.ForeColor = System.Drawing.Color.Firebrick;
+            this.lblTongtien.Location = new System.Drawing.Point(437, 531);
+            this.lblTongtien.Name = "lblTongtien";
+            this.lblTongtien.Size = new System.Drawing.Size(133, 23);
+            this.lblTongtien.TabIndex = 5;
+            this.lblTongtien.Text = "TỔNG TIỀN: 0Đ";
             // 
             // lblThongbao
             // 
@@ -534,7 +550,7 @@
             this.dtpNgay.MaxDate = new System.DateTime(9998, 12, 31, 0, 0, 0, 0);
             this.dtpNgay.MinDate = new System.DateTime(1753, 1, 1, 0, 0, 0, 0);
             this.dtpNgay.Name = "dtpNgay";
-            this.dtpNgay.Size = new System.Drawing.Size(317, 47);
+            this.dtpNgay.Size = new System.Drawing.Size(417, 47);
             this.dtpNgay.TabIndex = 1;
             this.dtpNgay.Value = new System.DateTime(2026, 5, 9, 9, 24, 18, 314);
             // 
@@ -702,6 +718,7 @@
 
         private Guna.UI2.WinForms.Guna2ComboBox cboKho;
         private System.Windows.Forms.Label label14;
+        private System.Windows.Forms.Label lblTongtien;
     }
 
 }
