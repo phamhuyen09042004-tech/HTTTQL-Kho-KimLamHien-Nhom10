@@ -118,6 +118,7 @@
     <Compile Include="BLL\BaocaoBLL.cs" />
     <Compile Include="BLL\GiaodienBLL.cs" />
     <Compile Include="BLL\HoadonBLL.cs" />
+    <Compile Include="BLL\KiemkeBLL.cs" />
     <Compile Include="BLL\NguoidungBLL.cs" />
     <Compile Include="BLL\PhieudexuatBLL.cs" />
     <Compile Include="BLL\PhieunhapBLL.cs" />
@@ -129,6 +130,7 @@
     <Compile Include="DAL\BaocaoDAL.cs" />
     <Compile Include="DAL\GiaodienDAL.cs" />
     <Compile Include="DAL\HoadonDAL.cs" />
+    <Compile Include="DAL\KiemkeDAL.cs" />
     <Compile Include="DAL\NguoidungDAL.cs" />
     <Compile Include="DAL\PhieudexuatDAL.cs" />
     <Compile Include="DAL\PhieunhapDAL.cs" />
