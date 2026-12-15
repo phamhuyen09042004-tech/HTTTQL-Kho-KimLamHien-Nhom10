@@ -132,5 +132,122 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.DAL
                 new SqlParameter("@den", SqlDbType.Date) { Value = den.Date },
                 new SqlParameter("@maloai", maloai ?? ""));
         }
+
+        // ===================== THÊM MỚI: THEO DÕI TỒN KHO HÀNG NGÀY (FrmTheodoitonkho) =====================
+        // Lấy chi tiết tồn đầu/nhập/bán/tồn cuối và giá vốn từng mặt hàng theo ngày & kho (makho = "ALL" lấy tất cả)
+        public static DataTable LayChiTietTheoDoiTonKho(DateTime ngay, string makho)
+        {
+            string mk = string.IsNullOrWhiteSpace(makho) ? "ALL" : makho;
+            string sql = @"
+                WITH TonKhoHienTai AS (
+                    SELECT mahang,
+                           SUM(ISNULL(soluongton, 0)) AS Soluongton,
+                           MAX(ISNULL(dongiavonbq, 0)) AS Giavon,
+                           MAX(ISNULL(muctontoithieu, 0)) AS Nguongton
+                    FROM hang_hoa
+                    WHERE (@makho = 'ALL' OR makho = @makho)
+                    GROUP BY mahang
+                ),
+                NhapSau AS (
+                    SELECT ct.mahang, ISNULL(SUM(ct.soluong), 0) AS Qty
+                    FROM ct_phieu_nhap ct
+                    INNER JOIN phieu_nhap_kho pn ON ct.maphieunhap = pn.maphieunhap
+                    INNER JOIN hang_hoa h ON ct.mahang = h.mahang
+                    WHERE pn.trangthai = N'Hoàn thành'
+                      AND CAST(pn.ngaynhap AS DATE) > @ngay
+                      AND (@makho = 'ALL' OR h.makho = @makho)
+                    GROUP BY ct.mahang
+                ),
+                XuatSau AS (
+                    SELECT ct.mahang, ISNULL(SUM(ct.soluong), 0) AS Qty
+                    FROM ct_phieu_xuat ct
+                    INNER JOIN phieu_xuat_kho px ON ct.maphieuxuat = px.maphieuxuat
+                    INNER JOIN hang_hoa h ON ct.mahang = h.mahang
+                    WHERE px.trangthai = N'Hoàn thành'
+                      AND CAST(px.ngayxuat AS DATE) > @ngay
+                      AND (@makho = 'ALL' OR h.makho = @makho)
+                    GROUP BY ct.mahang
+                ),
+                NhapTrongNgay AS (
+                    SELECT ct.mahang, ISNULL(SUM(ct.soluong), 0) AS Qty
+                    FROM ct_phieu_nhap ct
+                    INNER JOIN phieu_nhap_kho pn ON ct.maphieunhap = pn.maphieunhap
+                    INNER JOIN hang_hoa h ON ct.mahang = h.mahang
+                    WHERE pn.trangthai = N'Hoàn thành'
+                      AND CAST(pn.ngaynhap AS DATE) = @ngay
+                      AND (@makho = 'ALL' OR h.makho = @makho)
+                    GROUP BY ct.mahang
+                ),
+                XuatTrongNgay AS (
+                    SELECT ct.mahang, ISNULL(SUM(ct.soluong), 0) AS Qty
+                    FROM ct_phieu_xuat ct
+                    INNER JOIN phieu_xuat_kho px ON ct.maphieuxuat = px.maphieuxuat
+                    INNER JOIN hang_hoa h ON ct.mahang = h.mahang
+                    WHERE px.trangthai = N'Hoàn thành'
+                      AND CAST(px.ngayxuat AS DATE) = @ngay
+                      AND (@makho = 'ALL' OR h.makho = @makho)
+                    GROUP BY ct.mahang
+                ),
+                TrongLuongSP AS (
+                    SELECT mahang, tl_sp
+                    FROM (
+                        SELECT ct.mahang, ct.tl_sp,
+                               ROW_NUMBER() OVER (PARTITION BY ct.mahang ORDER BY pn.ngaynhap DESC) AS rn
+                        FROM ct_phieu_nhap ct
+                        INNER JOIN phieu_nhap_kho pn ON ct.maphieunhap = pn.maphieunhap
+                        WHERE pn.trangthai = N'Hoàn thành'
+                    ) t
+                    WHERE rn = 1
+                )
+                SELECT
+                    h.mahang AS MaHang,
+                    h.tenhang AS TenHang,
+                    lh.tenloai AS LoaiHang,
+                    h.dvt AS DVT,
+                    (ISNULL(tk.Soluongton, 0) - ISNULL(ns.Qty, 0) + ISNULL(xs.Qty, 0) - ISNULL(ntn.Qty, 0) + ISNULL(xtn.Qty, 0)) AS TonDauNgay,
+                    ISNULL(ntn.Qty, 0) AS NhapTrongNgay,
+                    ISNULL(xtn.Qty, 0) AS BanTrongNgay,
+                    (ISNULL(tk.Soluongton, 0) - ISNULL(ns.Qty, 0) + ISNULL(xs.Qty, 0)) AS TonCuoiNgay,
+                    ((ISNULL(tk.Soluongton, 0) - ISNULL(ns.Qty, 0) + ISNULL(xs.Qty, 0)) * ISNULL(tl.tl_sp, 0)) AS TrongLuongTon,
+                    ISNULL(tk.Giavon, 0) AS GiaVonBinhQuan,
+                    (ISNULL(xtn.Qty, 0) * ISNULL(tk.Giavon, 0)) AS TongGiaVonBan,
+                    ISNULL(tk.Nguongton, 0) AS NguongCanhBao
+                FROM hang_hoa h
+                LEFT JOIN loai_hang lh ON h.maloai = lh.maloai
+                LEFT JOIN TonKhoHienTai tk ON h.mahang = tk.mahang
+                LEFT JOIN NhapSau ns ON h.mahang = ns.mahang
+                LEFT JOIN XuatSau xs ON h.mahang = xs.mahang
+                LEFT JOIN NhapTrongNgay ntn ON h.mahang = ntn.mahang
+                LEFT JOIN XuatTrongNgay xtn ON h.mahang = xtn.mahang
+                LEFT JOIN TrongLuongSP tl ON h.mahang = tl.mahang
+                WHERE (h.trangthai IS NULL OR h.trangthai IN (N'Đang kinh doanh', N'1'))
+                  AND (@makho = 'ALL' OR h.makho = @makho)
+                ORDER BY h.mahang";
+            return Functions.GetDataToTableParam(sql,
+                new SqlParameter("@ngay", SqlDbType.Date) { Value = ngay.Date },
+                new SqlParameter("@makho", mk));
+        }
+
+        // Tổng hợp doanh thu, số hóa đơn và tổng giá vốn trong ngày theo kho
+        public static DataTable LayTongHopDoanhThuNgay(DateTime ngay, string makho)
+        {
+            string mk = string.IsNullOrWhiteSpace(makho) ? "ALL" : makho;
+            string sql = @"
+                SELECT
+                    ISNULL(SUM(ct.thanhtien), 0) AS TongDoanhThu,
+                    COUNT(DISTINCT hd.mahd) AS SoHoaDon,
+                    ISNULL(SUM(ISNULL(ctpx.soluong * ctpx.dongiavon, ct.soluong * ISNULL(h.dongiavonbq, 0))), 0) AS TongGiaVon
+                FROM ct_hoa_don ct
+                INNER JOIN hoa_don hd ON ct.mahd = hd.mahd
+                INNER JOIN hang_hoa h ON ct.mahang = h.mahang
+                LEFT JOIN phieu_xuat_kho px ON hd.mahd = px.mahd AND px.trangthai = N'Hoàn thành'
+                LEFT JOIN ct_phieu_xuat ctpx ON px.maphieuxuat = ctpx.maphieuxuat AND ct.mahang = ctpx.mahang
+                WHERE hd.trangthai = N'Hoàn thành'
+                  AND CAST(hd.ngaylap AS DATE) = @ngay
+                  AND (@makho = 'ALL' OR h.makho = @makho)";
+            return Functions.GetDataToTableParam(sql,
+                new SqlParameter("@ngay", SqlDbType.Date) { Value = ngay.Date },
+                new SqlParameter("@makho", mk));
+        }
     }
 }

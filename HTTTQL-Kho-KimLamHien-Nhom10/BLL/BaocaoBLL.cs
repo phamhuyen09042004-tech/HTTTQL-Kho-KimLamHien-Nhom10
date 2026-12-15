@@ -305,5 +305,22 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.BLL
                 CellValue = new CellValue(v.ToString(CultureInfo.InvariantCulture))
             };
         }
+
+        // ===================== THÊM MỚI: THEO DÕI TỒN KHO HÀNG NGÀY (FrmTheodoitonkho) =====================
+        // Lấy bảng chi tiết tồn kho theo ngày & mã kho
+        public static DataTable LayChiTietTheoDoiTonKho(DateTime ngay, string makho)
+        {
+            if (ngay.Date > DateTime.Today)
+                throw new Exception("Không được chọn ngày lớn hơn ngày hiện tại.");
+            return BaocaoDAL.LayChiTietTheoDoiTonKho(ngay, makho);
+        }
+
+        // Lấy tổng hợp doanh thu, số hóa đơn, tổng giá vốn trong ngày theo mã kho
+        public static DataTable LayTongHopDoanhThuNgay(DateTime ngay, string makho)
+        {
+            if (ngay.Date > DateTime.Today)
+                throw new Exception("Không được chọn ngày lớn hơn ngày hiện tại.");
+            return BaocaoDAL.LayTongHopDoanhThuNgay(ngay, makho);
+        }
     }
 }
