@@ -16,6 +16,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.BLL
         public const string TT_DX_CHODUYET = "Chờ duyệt";
         public const string TT_DX_DADUYET = "Đã duyệt";
         public const string TT_DX_TUCHOI = "Từ chối";
+        public const string TT_DX_DANHAP = "Đã xác nhận";   // đã nhập kho theo phiếu này
         private const string TT_HOATDONG = "Hoạt động";
         private const string TT_HH_KINHDOANH = "Đang kinh doanh";
         private const string TT_NHAP_HOANTHANH = "Hoàn thành";
@@ -148,6 +149,95 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.BLL
                 ct.Rows.Add(r);
             }
             ct.AcceptChanges();
+        }
+        // ===================== QUẢN LÝ ĐƠN ĐỀ XUẤT =====================
+        // Combo có dòng đầu "Tất cả" (giá trị rỗng)
+        public static DataTable LayKhoCombo()
+        {
+            return ThemDongTatCa(PhieudexuatDAL.LayKho(), "makho", "tenkho");
+        }
+        public static DataTable LayNguonCombo()
+        {
+            return ThemDongTatCa(PhieudexuatDAL.LayTatCaNguon(), "ma", "ten");
+        }
+        public static DataTable LayNhanVienCombo()
+        {
+            return ThemDongTatCa(PhieudexuatDAL.LayNhanVien(), "manv", "tennv");
+        }
+        private static DataTable ThemDongTatCa(DataTable dt, string cotMa, string cotTen)
+        {
+            DataRow r = dt.NewRow();
+            r[cotMa] = "";
+            r[cotTen] = "Tất cả";
+            dt.Rows.InsertAt(r, 0);
+            return dt;
+        }
+        // Mốc "từ ngày" mặc định để hiện tất cả phiếu. Chưa có phiếu nào thì lấy hôm nay.
+        public static DateTime LayNgayBatDauMacDinh()
+        {
+            object o = PhieudexuatDAL.LayNgayDeXuatDauTien();
+            if (o == null || o == DBNull.Value) return DateTime.Today;
+            return Convert.ToDateTime(o).Date;
+        }
+        // Giám đốc không thấy phiếu nháp của Quản lý kho.
+        // Thêm cột "tinhtrang" để hiển thị: nháp -> "Nháp", đã nhập kho -> "Đã nhập kho".
+        public static DataTable LayDanhSach(string makho, string nguon, string manv, DateTime tu, DateTime den)
+        {
+            if (tu.Date > den.Date)
+                throw new Exception("Từ ngày không được lớn hơn đến ngày.");
+
+            DataTable dt = PhieudexuatDAL.LayDanhSachDeXuat(makho, nguon, manv, tu, den,
+                                                            session.LaGiamDoc(), TT_DX_NHAP, TT_DX_CHODUYET);
+            dt.Columns.Add("tinhtrang", typeof(string));
+            foreach (DataRow r in dt.Rows)
+                r["tinhtrang"] = TenTrangThai(Convert.ToString(r["trangthai"]));
+            return dt;
+        }
+        public static string TenTrangThai(string trangthai)
+        {
+            if (trangthai == TT_DX_NHAP) return "Nháp";
+            if (trangthai == TT_DX_DANHAP) return "Đã nhập kho";
+            return trangthai;
+        }
+        // Phiếu nháp hoặc bị từ chối: Quản lý kho mở lại để sửa / gửi lại
+        public static bool DuocSua(string trangthai)
+        {
+            return trangthai == TT_DX_NHAP || trangthai == TT_DX_TUCHOI;
+        }
+        public static DataTable LayChiTietXem(string madexuat)
+        {
+            DataTable dt = PhieudexuatDAL.LayChiTietDeXuat(madexuat);
+            dt.Columns.Add("thanhtien", typeof(decimal));
+            foreach (DataRow r in dt.Rows)
+                r["thanhtien"] = SoThuc(r["dongiadk"]) * SoNguyen(r["soluongdk"]);
+            return dt;
+        }
+        // ===================== DUYỆT / TỪ CHỐI =====================
+        public static void Duyet(string madexuat)
+        {
+            KiemTraQuyenDuyet(madexuat);
+            if (PhieudexuatDAL.CapNhatKetQuaDuyet(madexuat, TT_DX_CHODUYET, TT_DX_DADUYET, session.MaNhanVien, null) == 0)
+                throw new Exception("Phiếu " + madexuat + " không còn ở trạng thái \"" + TT_DX_CHODUYET + "\".");
+        }
+        public static void TuChoi(string madexuat, string lydo)
+        {
+            KiemTraQuyenDuyet(madexuat);
+            lydo = (lydo ?? "").Trim();
+            if (lydo == "")
+                throw new Exception("Vui lòng nhập lý do từ chối.");
+            if (lydo.Length > 255)
+                throw new Exception("Lý do từ chối tối đa 255 ký tự.");
+            if (PhieudexuatDAL.CapNhatKetQuaDuyet(madexuat, TT_DX_CHODUYET, TT_DX_TUCHOI, session.MaNhanVien, lydo) == 0)
+                throw new Exception("Phiếu " + madexuat + " không còn ở trạng thái \"" + TT_DX_CHODUYET + "\".");
+        }
+        private static void KiemTraQuyenDuyet(string madexuat)
+        {
+            if (!session.DaDangnhap())
+                throw new Exception("Phiên đăng nhập đã hết, vui lòng đăng nhập lại.");
+            if (!session.LaGiamDoc())
+                throw new Exception("Chỉ Giám đốc được duyệt hoặc từ chối đơn đề xuất.");
+            if (string.IsNullOrWhiteSpace(madexuat))
+                throw new Exception("Vui lòng chọn một đơn đề xuất.");
         }
         // ===================== TIỆN ÍCH =====================
         private static decimal SoThuc(object o)

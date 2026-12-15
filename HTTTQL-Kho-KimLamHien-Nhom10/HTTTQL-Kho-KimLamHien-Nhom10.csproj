@@ -123,6 +123,7 @@
     <Compile Include="BLL\PhieunhapBLL.cs" />
     <Compile Include="BLL\PhieuxuatBLL.cs" />
     <Compile Include="Class\Functions.cs" />
+    <Compile Include="Class\Hopthoai.cs" />
     <Compile Include="Class\Khoitaoservice.cs" />
     <Compile Include="Class\session.cs" />
     <Compile Include="DAL\BaocaoDAL.cs" />
