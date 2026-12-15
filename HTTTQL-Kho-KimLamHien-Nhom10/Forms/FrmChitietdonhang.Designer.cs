@@ -40,7 +40,6 @@
             this.txtLyDoHuy = new Guna.UI2.WinForms.Guna2TextBox();
             this.label13 = new System.Windows.Forms.Label();
             this.label12 = new System.Windows.Forms.Label();
-            this.btnHoanThanh = new Guna.UI2.WinForms.Guna2Button();
             this.btnXacNhan = new Guna.UI2.WinForms.Guna2Button();
             this.label3 = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
@@ -113,7 +112,7 @@
             this.btnHuyDon.FillColor = System.Drawing.Color.DarkGray;
             this.btnHuyDon.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnHuyDon.ForeColor = System.Drawing.Color.Black;
-            this.btnHuyDon.Location = new System.Drawing.Point(983, 819);
+            this.btnHuyDon.Location = new System.Drawing.Point(1126, 764);
             this.btnHuyDon.Name = "btnHuyDon";
             this.btnHuyDon.Size = new System.Drawing.Size(186, 61);
             this.btnHuyDon.TabIndex = 43;
@@ -192,7 +191,7 @@
             this.guna2Panel5.Controls.Add(this.label12);
             this.guna2Panel5.Location = new System.Drawing.Point(861, 337);
             this.guna2Panel5.Name = "guna2Panel5";
-            this.guna2Panel5.Size = new System.Drawing.Size(460, 327);
+            this.guna2Panel5.Size = new System.Drawing.Size(460, 404);
             this.guna2Panel5.TabIndex = 35;
             // 
             // cboTrangThaiHienTai
@@ -241,7 +240,7 @@
             this.txtLyDoHuy.Name = "txtLyDoHuy";
             this.txtLyDoHuy.PlaceholderText = "";
             this.txtLyDoHuy.SelectedText = "";
-            this.txtLyDoHuy.Size = new System.Drawing.Size(416, 114);
+            this.txtLyDoHuy.Size = new System.Drawing.Size(416, 191);
             this.txtLyDoHuy.TabIndex = 28;
             // 
             // label13
@@ -267,23 +266,6 @@
             this.label12.TabIndex = 25;
             this.label12.Text = "Trạng thái hiện tại:";
             // 
-            // btnHoanThanh
-            // 
-            this.btnHoanThanh.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnHoanThanh.BorderRadius = 10;
-            this.btnHoanThanh.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
-            this.btnHoanThanh.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
-            this.btnHoanThanh.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
-            this.btnHoanThanh.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
-            this.btnHoanThanh.FillColor = System.Drawing.Color.Green;
-            this.btnHoanThanh.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnHoanThanh.ForeColor = System.Drawing.Color.White;
-            this.btnHoanThanh.Location = new System.Drawing.Point(1106, 720);
-            this.btnHoanThanh.Name = "btnHoanThanh";
-            this.btnHoanThanh.Size = new System.Drawing.Size(186, 61);
-            this.btnHoanThanh.TabIndex = 40;
-            this.btnHoanThanh.Text = "Hoàn thành";
-            // 
             // btnXacNhan
             // 
             this.btnXacNhan.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
@@ -295,7 +277,7 @@
             this.btnXacNhan.FillColor = System.Drawing.Color.DarkGoldenrod;
             this.btnXacNhan.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnXacNhan.ForeColor = System.Drawing.Color.White;
-            this.btnXacNhan.Location = new System.Drawing.Point(872, 720);
+            this.btnXacNhan.Location = new System.Drawing.Point(885, 764);
             this.btnXacNhan.Name = "btnXacNhan";
             this.btnXacNhan.Size = new System.Drawing.Size(186, 61);
             this.btnXacNhan.TabIndex = 39;
@@ -675,7 +657,6 @@
             this.Controls.Add(this.btnHuyDon);
             this.Controls.Add(this.guna2Panel4);
             this.Controls.Add(this.guna2Panel5);
-            this.Controls.Add(this.btnHoanThanh);
             this.Controls.Add(this.btnXacNhan);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.label5);
@@ -711,7 +692,6 @@
         private Guna.UI2.WinForms.Guna2TextBox txtLyDoHuy;
         private System.Windows.Forms.Label label13;
         private System.Windows.Forms.Label label12;
-        private Guna.UI2.WinForms.Guna2Button btnHoanThanh;
         private Guna.UI2.WinForms.Guna2Button btnXacNhan;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label label1;

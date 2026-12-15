@@ -75,10 +75,10 @@
             this.guna2Xoaloc.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Bold);
             this.guna2Xoaloc.ForeColor = System.Drawing.Color.White;
             this.guna2Xoaloc.ImageSize = new System.Drawing.Size(30, 30);
-            this.guna2Xoaloc.Location = new System.Drawing.Point(1144, 84);
+            this.guna2Xoaloc.Location = new System.Drawing.Point(1117, 84);
             this.guna2Xoaloc.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.guna2Xoaloc.Name = "guna2Xoaloc";
-            this.guna2Xoaloc.Size = new System.Drawing.Size(107, 59);
+            this.guna2Xoaloc.Size = new System.Drawing.Size(162, 59);
             this.guna2Xoaloc.TabIndex = 25;
             this.guna2Xoaloc.Text = "Xóa lọc";
             // 
@@ -235,7 +235,7 @@
             this.dtpNgay2.MaxDate = new System.DateTime(9998, 12, 31, 0, 0, 0, 0);
             this.dtpNgay2.MinDate = new System.DateTime(1753, 1, 1, 0, 0, 0, 0);
             this.dtpNgay2.Name = "dtpNgay2";
-            this.dtpNgay2.Size = new System.Drawing.Size(244, 53);
+            this.dtpNgay2.Size = new System.Drawing.Size(354, 53);
             this.dtpNgay2.TabIndex = 19;
             this.dtpNgay2.Value = new System.DateTime(2026, 5, 8, 16, 31, 24, 536);
             // 
@@ -261,7 +261,7 @@
             this.dtpNgay1.MaxDate = new System.DateTime(9998, 12, 31, 0, 0, 0, 0);
             this.dtpNgay1.MinDate = new System.DateTime(1753, 1, 1, 0, 0, 0, 0);
             this.dtpNgay1.Name = "dtpNgay1";
-            this.dtpNgay1.Size = new System.Drawing.Size(261, 53);
+            this.dtpNgay1.Size = new System.Drawing.Size(328, 53);
             this.dtpNgay1.TabIndex = 17;
             this.dtpNgay1.Value = new System.DateTime(2026, 5, 8, 16, 31, 24, 536);
             // 

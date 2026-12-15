@@ -117,13 +117,26 @@
   <ItemGroup>
     <Compile Include="BLL\BaocaoBLL.cs" />
     <Compile Include="BLL\GiaodienBLL.cs" />
+    <Compile Include="BLL\HoadonBLL.cs" />
+    <Compile Include="BLL\KiemkeBLL.cs" />
     <Compile Include="BLL\NguoidungBLL.cs" />
+    <Compile Include="BLL\NguonnhapBLL.cs" />
+    <Compile Include="BLL\PhieudexuatBLL.cs" />
+    <Compile Include="BLL\PhieunhapBLL.cs" />
+    <Compile Include="BLL\PhieuxuatBLL.cs" />
     <Compile Include="Class\Functions.cs" />
+    <Compile Include="Class\Hopthoai.cs" />
     <Compile Include="Class\Khoitaoservice.cs" />
     <Compile Include="Class\session.cs" />
     <Compile Include="DAL\BaocaoDAL.cs" />
     <Compile Include="DAL\GiaodienDAL.cs" />
+    <Compile Include="DAL\HoadonDAL.cs" />
+    <Compile Include="DAL\KiemkeDAL.cs" />
     <Compile Include="DAL\NguoidungDAL.cs" />
+    <Compile Include="DAL\NguonnhapDAL.cs" />
+    <Compile Include="DAL\PhieudexuatDAL.cs" />
+    <Compile Include="DAL\PhieunhapDAL.cs" />
+    <Compile Include="DAL\PhieuxuatDAL.cs" />
     <Compile Include="Forms\FrmBaocaobanchay.cs">
       <SubType>Form</SubType>
     </Compile>
