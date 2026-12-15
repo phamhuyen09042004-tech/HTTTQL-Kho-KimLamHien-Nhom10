@@ -53,7 +53,6 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             GanClick(btnLichsugiavon, () => new FrmQuanlygiavon());
             GanClick(btnSpbanchay, () => new FrmBaocaobanchay());
             GanClick(btnTheodoitonkho, () => new FrmTheodoitonkho());
-            btnDangxuat.Click += btnDangxuat_Click;
         }
         private void GanClick(Control c, Func<Form> taoForm)
         {

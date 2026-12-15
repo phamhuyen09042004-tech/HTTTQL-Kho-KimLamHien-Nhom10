@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmDoimatkhau));
             this.label6 = new System.Windows.Forms.Label();
             this.label5 = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
@@ -69,7 +70,7 @@
             this.label6.BackColor = System.Drawing.Color.Transparent;
             this.label6.Font = new System.Drawing.Font("Segoe UI Semibold", 13.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label6.ForeColor = System.Drawing.Color.DarkGoldenrod;
-            this.label6.Location = new System.Drawing.Point(188, 761);
+            this.label6.Location = new System.Drawing.Point(255, 1007);
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(359, 31);
             this.label6.TabIndex = 29;
@@ -84,7 +85,7 @@
             this.label5.BackColor = System.Drawing.Color.Transparent;
             this.label5.Font = new System.Drawing.Font("Segoe UI Semibold", 10.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label5.ForeColor = System.Drawing.Color.DarkGoldenrod;
-            this.label5.Location = new System.Drawing.Point(819, 409);
+            this.label5.Location = new System.Drawing.Point(976, 420);
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(218, 25);
             this.label5.TabIndex = 28;
@@ -99,7 +100,7 @@
             this.label4.BackColor = System.Drawing.Color.Transparent;
             this.label4.Font = new System.Drawing.Font("Segoe UI Black", 36F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label4.ForeColor = System.Drawing.Color.DarkGoldenrod;
-            this.label4.Location = new System.Drawing.Point(712, 335);
+            this.label4.Location = new System.Drawing.Point(844, 339);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(477, 81);
             this.label4.TabIndex = 26;
@@ -143,13 +144,13 @@
             this.guna2ShadowPanel1.Controls.Add(this.txtDangnhap);
             this.guna2ShadowPanel1.Controls.Add(this.lblThongbao);
             this.guna2ShadowPanel1.FillColor = System.Drawing.Color.OldLace;
-            this.guna2ShadowPanel1.Location = new System.Drawing.Point(12, 50);
+            this.guna2ShadowPanel1.Location = new System.Drawing.Point(71, 50);
             this.guna2ShadowPanel1.Name = "guna2ShadowPanel1";
             this.guna2ShadowPanel1.Radius = 20;
             this.guna2ShadowPanel1.ShadowColor = System.Drawing.Color.Black;
             this.guna2ShadowPanel1.ShadowDepth = 80;
             this.guna2ShadowPanel1.ShadowShift = 10;
-            this.guna2ShadowPanel1.Size = new System.Drawing.Size(605, 664);
+            this.guna2ShadowPanel1.Size = new System.Drawing.Size(605, 910);
             this.guna2ShadowPanel1.TabIndex = 25;
             // 
             // pic3
@@ -275,6 +276,7 @@
             this.btnHuy.Size = new System.Drawing.Size(180, 45);
             this.btnHuy.TabIndex = 18;
             this.btnHuy.Text = "Hủy";
+            this.btnHuy.Click += new System.EventHandler(this.btnHuy_Click);
             // 
             // btnXacnhan
             // 
@@ -300,6 +302,7 @@
             this.btnXacnhan.Size = new System.Drawing.Size(180, 45);
             this.btnXacnhan.TabIndex = 17;
             this.btnXacnhan.Text = "Xác nhận";
+            this.btnXacnhan.Click += new System.EventHandler(this.btnXacnhan_Click);
             // 
             // label3
             // 
@@ -436,7 +439,7 @@
             // 
             this.picButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.picButton.BackColor = System.Drawing.Color.Transparent;
-            this.picButton.Location = new System.Drawing.Point(131, 753);
+            this.picButton.Location = new System.Drawing.Point(198, 999);
             this.picButton.Name = "picButton";
             this.picButton.Size = new System.Drawing.Size(51, 39);
             this.picButton.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
@@ -449,9 +452,9 @@
             | System.Windows.Forms.AnchorStyles.Right)));
             this.picDesign.BackColor = System.Drawing.Color.Transparent;
             this.picDesign.ImageRotate = 0F;
-            this.picDesign.Location = new System.Drawing.Point(796, 50);
+            this.picDesign.Location = new System.Drawing.Point(796, 70);
             this.picDesign.Name = "picDesign";
-            this.picDesign.Size = new System.Drawing.Size(257, 271);
+            this.picDesign.Size = new System.Drawing.Size(315, 271);
             this.picDesign.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.picDesign.TabIndex = 24;
             this.picDesign.TabStop = false;
@@ -461,7 +464,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;
-            this.ClientSize = new System.Drawing.Size(1275, 804);
+            this.ClientSize = new System.Drawing.Size(1333, 1050);
             this.Controls.Add(this.label6);
             this.Controls.Add(this.picButton);
             this.Controls.Add(this.label5);
@@ -469,9 +472,11 @@
             this.Controls.Add(this.picDesign);
             this.Controls.Add(this.guna2ShadowPanel1);
             this.Font = new System.Drawing.Font("Segoe UI Semibold", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "FrmDoimatkhau";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Đổi mật khẩu";
+            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.FrmDoimatkhau_Load);
             this.guna2ShadowPanel1.ResumeLayout(false);
             this.guna2ShadowPanel1.PerformLayout();

@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmMain));
             this.btnDangnhap = new Guna.UI2.WinForms.Guna2Button();
             this.label1 = new System.Windows.Forms.Label();
             this.SuspendLayout();
@@ -43,9 +44,10 @@
             this.btnDangnhap.FocusedColor = System.Drawing.Color.DarkGoldenrod;
             this.btnDangnhap.Font = new System.Drawing.Font("Segoe UI", 13.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnDangnhap.ForeColor = System.Drawing.Color.White;
-            this.btnDangnhap.Location = new System.Drawing.Point(432, 558);
+            this.btnDangnhap.Location = new System.Drawing.Point(324, 453);
+            this.btnDangnhap.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnDangnhap.Name = "btnDangnhap";
-            this.btnDangnhap.Size = new System.Drawing.Size(296, 66);
+            this.btnDangnhap.Size = new System.Drawing.Size(222, 54);
             this.btnDangnhap.TabIndex = 0;
             this.btnDangnhap.Text = "ĐĂNG NHẬP";
             this.btnDangnhap.Click += new System.EventHandler(this.btnDangnhap_Click);
@@ -56,7 +58,8 @@
             this.label1.BackColor = System.Drawing.Color.Transparent;
             this.label1.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label1.ForeColor = System.Drawing.Color.Black;
-            this.label1.Location = new System.Drawing.Point(454, 530);
+            this.label1.Location = new System.Drawing.Point(340, 431);
+            this.label1.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(258, 25);
             this.label1.TabIndex = 1;
@@ -64,17 +67,17 @@
             // 
             // FrmMain
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ButtonFace;
             this.BackgroundImage = global::HTTTQL_Kho_KimLamHien_Nhom10.Properties.Resources.login2;
             this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.ClientSize = new System.Drawing.Size(1153, 649);
+            this.ClientSize = new System.Drawing.Size(865, 527);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.btnDangnhap);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
-            this.Margin = new System.Windows.Forms.Padding(4);
-            this.MinimumSize = new System.Drawing.Size(1024, 600);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+            this.MinimumSize = new System.Drawing.Size(772, 496);
             this.Name = "FrmMain";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "CÔNG TY TNHH KIM LAM HIỀN";
