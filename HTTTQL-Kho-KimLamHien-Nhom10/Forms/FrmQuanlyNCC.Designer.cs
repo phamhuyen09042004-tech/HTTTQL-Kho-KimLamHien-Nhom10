@@ -111,7 +111,7 @@
             this.label3.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold);
             this.label3.Location = new System.Drawing.Point(8, 19);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(188, 30);
+            this.label3.Size = new System.Drawing.Size(151, 23);
             this.label3.TabIndex = 16;
             this.label3.Text = "Mã nhà cung cấp:";
             // 
@@ -250,7 +250,7 @@
             this.dtgridNCC.RowTemplate.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.OldLace;
             this.dtgridNCC.RowTemplate.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.Black;
             this.dtgridNCC.RowTemplate.Height = 40;
-            this.dtgridNCC.Size = new System.Drawing.Size(633, 326);
+            this.dtgridNCC.Size = new System.Drawing.Size(1005, 363);
             this.dtgridNCC.TabIndex = 0;
             this.dtgridNCC.Theme = Guna.UI2.WinForms.Enums.DataGridViewPresetThemes.Red;
             this.dtgridNCC.ThemeStyle.AlternatingRowsStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(251)))), ((int)(((byte)(199)))), ((int)(((byte)(195)))));
@@ -333,7 +333,7 @@
             this.label6.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold);
             this.label6.Location = new System.Drawing.Point(22, 34);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(191, 30);
+            this.label6.Size = new System.Drawing.Size(153, 23);
             this.label6.TabIndex = 20;
             this.label6.Text = "Tên nhà cung cấp:";
             // 
@@ -344,7 +344,7 @@
             this.label1.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold);
             this.label1.Location = new System.Drawing.Point(546, 34);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(118, 30);
+            this.label1.Size = new System.Drawing.Size(97, 23);
             this.label1.TabIndex = 19;
             this.label1.Text = "Trạng thái:";
             // 
@@ -398,7 +398,7 @@
             this.label5.ForeColor = System.Drawing.Color.White;
             this.label5.Location = new System.Drawing.Point(495, 10);
             this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(202, 38);
+            this.label5.Size = new System.Drawing.Size(163, 31);
             this.label5.TabIndex = 15;
             this.label5.Text = "Đang hợp tác:";
             // 
@@ -410,7 +410,7 @@
             this.label2.ForeColor = System.Drawing.Color.Transparent;
             this.label2.Location = new System.Drawing.Point(884, 10);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(224, 38);
+            this.label2.Size = new System.Drawing.Size(181, 31);
             this.label2.TabIndex = 13;
             this.label2.Text = "Ngừng hợp tác:";
             this.label2.Click += new System.EventHandler(this.label2_Click);
@@ -423,7 +423,7 @@
             this.label4.ForeColor = System.Drawing.Color.White;
             this.label4.Location = new System.Drawing.Point(12, 10);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(309, 38);
+            this.label4.Size = new System.Drawing.Size(251, 31);
             this.label4.TabIndex = 14;
             this.label4.Text = "Tổng đơn vị cung cấp:";
             // 
@@ -454,7 +454,7 @@
             this.guna2HtmlLabel5.Location = new System.Drawing.Point(632, 20);
             this.guna2HtmlLabel5.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.guna2HtmlLabel5.Name = "guna2HtmlLabel5";
-            this.guna2HtmlLabel5.Size = new System.Drawing.Size(591, 67);
+            this.guna2HtmlLabel5.Size = new System.Drawing.Size(493, 56);
             this.guna2HtmlLabel5.TabIndex = 18;
             this.guna2HtmlLabel5.Text = "QUẢN LÝ NHÀ CUNG CẤP";
             this.guna2HtmlLabel5.TextAlignment = System.Drawing.ContentAlignment.TopCenter;
@@ -469,7 +469,7 @@
             this.guna2HtmlLabel4.Location = new System.Drawing.Point(85, 12);
             this.guna2HtmlLabel4.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.guna2HtmlLabel4.Name = "guna2HtmlLabel4";
-            this.guna2HtmlLabel4.Size = new System.Drawing.Size(194, 34);
+            this.guna2HtmlLabel4.Size = new System.Drawing.Size(161, 29);
             this.guna2HtmlLabel4.TabIndex = 17;
             this.guna2HtmlLabel4.Text = "CÔNG TY TNHH";
             this.guna2HtmlLabel4.TextAlignment = System.Drawing.ContentAlignment.TopCenter;
@@ -484,7 +484,7 @@
             this.guna2HtmlLabel3.Location = new System.Drawing.Point(327, 52);
             this.guna2HtmlLabel3.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.guna2HtmlLabel3.Name = "guna2HtmlLabel3";
-            this.guna2HtmlLabel3.Size = new System.Drawing.Size(239, 32);
+            this.guna2HtmlLabel3.Size = new System.Drawing.Size(197, 27);
             this.guna2HtmlLabel3.TabIndex = 16;
             this.guna2HtmlLabel3.Text = "TRANG SỨC VÀNG BẠC";
             this.guna2HtmlLabel3.TextAlignment = System.Drawing.ContentAlignment.TopCenter;
@@ -508,7 +508,7 @@
             this.guna2HtmlLabel2.Location = new System.Drawing.Point(85, 34);
             this.guna2HtmlLabel2.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.guna2HtmlLabel2.Name = "guna2HtmlLabel2";
-            this.guna2HtmlLabel2.Size = new System.Drawing.Size(298, 53);
+            this.guna2HtmlLabel2.Size = new System.Drawing.Size(249, 46);
             this.guna2HtmlLabel2.TabIndex = 14;
             this.guna2HtmlLabel2.Text = "KIM LAM HIỀN";
             this.guna2HtmlLabel2.TextAlignment = System.Drawing.ContentAlignment.TopCenter;
@@ -542,14 +542,14 @@
             this.guna2HtmlLabel1.Location = new System.Drawing.Point(327, 12);
             this.guna2HtmlLabel1.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.guna2HtmlLabel1.Name = "guna2HtmlLabel1";
-            this.guna2HtmlLabel1.Size = new System.Drawing.Size(397, 38);
+            this.guna2HtmlLabel1.Size = new System.Drawing.Size(334, 32);
             this.guna2HtmlLabel1.TabIndex = 12;
             this.guna2HtmlLabel1.Text = "PHẦN MỀM QUẢN LÝ TỒN KHO";
             this.guna2HtmlLabel1.TextAlignment = System.Drawing.ContentAlignment.TopCenter;
             // 
             // FrmQuanlyNCC
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(11F, 25F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.InactiveBorder;
             this.ClientSize = new System.Drawing.Size(1924, 954);
