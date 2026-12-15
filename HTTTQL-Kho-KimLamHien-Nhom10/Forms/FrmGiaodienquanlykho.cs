@@ -176,8 +176,6 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             // --- Biểu đồ -> Báo cáo bán chạy ---
             GanClick(lblClicktopbanchay, () => new FrmBaocaobanchay());
             GanClick(chartTop5, () => new FrmBaocaobanchay());
-
-            btnDangxuat1.Click += btnDangxuat1_Click;
         }
         private void GanClick(Control c, Func<Form> taoForm)
         {

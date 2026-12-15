@@ -43,5 +43,16 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.DAL
                 new SqlParameter("@tt", trangthai),
                 new SqlParameter("@manv", manv));
         }
+        public static DataTable LayTheoTenDangNhap(string tendn)
+        {
+            return Functions.GetDataToTableParam(
+                "SELECT manv, tennv, tendangnhap, matkhau, chucvu, trangthai, " +
+                "CAST(lanDNdau AS int) AS landndau FROM nhan_vien WHERE tendangnhap = @u",
+                new SqlParameter("@u", tendn));
+        }
+        public static void CapNhatMatKhau(string tendn, string hash, bool laLanDau)
+        {
+            Functions.CapNhatMatKhau(tendn, hash, laLanDau);
+        }
     }
 }

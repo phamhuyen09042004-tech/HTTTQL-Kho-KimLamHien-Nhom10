@@ -195,8 +195,6 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             GanClick(ChartDoanhthu, () => new FrmBaocaodoanhthu());
             GanClick(lblClicktopbanchay, () => new FrmBaocaobanchay());
             GanClick(chartTop5, () => new FrmBaocaobanchay());
-
-            btnDangxuat1.Click += btnDangxuat1_Click;
         }
         private void GanClick(Control c, Func<Form> taoForm)
         {

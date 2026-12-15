@@ -68,5 +68,68 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.BLL
                 throw new Exception("Không tìm thấy nhân viên " + manv + ".");
             return dt.Rows[0];
         }
+        // Đăng nhập. Sai thì ném Exception. Trả về true nếu phải đổi mật khẩu (lanDNdau = 1).
+        public static bool DangNhap(string tendn, string matkhau)
+        {
+            tendn = (tendn ?? "").Trim();
+            if (tendn == "") throw new Exception("Vui lòng nhập tên đăng nhập.");
+            if (string.IsNullOrEmpty(matkhau)) throw new Exception("Vui lòng nhập mật khẩu.");
+
+            const string SAI = "Tên đăng nhập hoặc mật khẩu không đúng.";
+
+            DataTable dt = NguoidungDAL.LayTheoTenDangNhap(tendn);
+            if (dt.Rows.Count == 0) throw new Exception(SAI);
+            DataRow r = dt.Rows[0];
+
+            bool dung;
+            try { dung = BCrypt.Net.BCrypt.Verify(matkhau, Convert.ToString(r["matkhau"])); }
+            catch { dung = false; }   // mật khẩu trong DB không phải bản băm hợp lệ
+            if (!dung) throw new Exception(SAI);
+
+            if (Convert.ToString(r["trangthai"]) == TT_DAKHOA)
+                throw new Exception("Tài khoản đã bị khóa. Vui lòng liên hệ Giám đốc.");
+
+            session.Dangnhap(Convert.ToString(r["manv"]), Convert.ToString(r["tennv"]),
+                             Convert.ToString(r["tendangnhap"]), Convert.ToString(r["chucvu"]));
+            return Convert.ToInt32(r["landndau"]) == 1;
+        }
+
+        // 5 tiêu chí: [0] có số, [1] đủ 6 ký tự, [2] có chữ in hoa, [3] có ký tự đặc biệt, [4] trùng khớp
+        public static bool[] KiemTraTieuChi(string moi, string nhapLai)
+        {
+            moi = moi ?? "";
+            bool[] kq = new bool[5];
+            kq[1] = moi.Length >= 6;
+            for (int i = 0; i < moi.Length; i++)
+            {
+                char c = moi[i];
+                if (char.IsDigit(c)) kq[0] = true;
+                if (char.IsUpper(c)) kq[2] = true;
+                if (!char.IsLetterOrDigit(c) && !char.IsWhiteSpace(c)) kq[3] = true;
+            }
+            kq[4] = moi != "" && moi == (nhapLai ?? "");
+            return kq;
+        }
+        public static void DoiMatKhau(string tendn, string cu, string moi, string nhapLai)
+        {
+            if (string.IsNullOrEmpty(cu)) throw new Exception("Vui lòng nhập mật khẩu cũ.");
+
+            bool[] tc = KiemTraTieuChi(moi, nhapLai);
+            for (int i = 0; i < tc.Length; i++)
+                if (!tc[i]) throw new Exception("Mật khẩu mới chưa đạt đủ các yêu cầu bên dưới.");
+
+            DataTable dt = NguoidungDAL.LayTheoTenDangNhap(tendn);
+            if (dt.Rows.Count == 0) throw new Exception("Không tìm thấy tài khoản.");
+
+            bool dung;
+            try { dung = BCrypt.Net.BCrypt.Verify(cu, Convert.ToString(dt.Rows[0]["matkhau"])); }
+            catch { dung = false; }
+            if (!dung) throw new Exception("Mật khẩu cũ không đúng.");
+
+            if (moi == cu) throw new Exception("Mật khẩu mới phải khác mật khẩu cũ.");
+
+            string hash = BCrypt.Net.BCrypt.HashPassword(moi, workFactor: 12);
+            NguoidungDAL.CapNhatMatKhau(tendn, hash, false);
+        }
     }
 }
