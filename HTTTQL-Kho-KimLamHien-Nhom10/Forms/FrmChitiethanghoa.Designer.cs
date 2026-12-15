@@ -148,6 +148,7 @@
             this.btnLuu.Size = new System.Drawing.Size(512, 54);
             this.btnLuu.TabIndex = 1;
             this.btnLuu.Text = "Lưu thông tin";
+            this.btnLuu.Click += new System.EventHandler(this.btnLuu_Click);
             // 
             // btnHuy
             // 
@@ -170,6 +171,7 @@
             this.btnHuy.Size = new System.Drawing.Size(515, 54);
             this.btnHuy.TabIndex = 0;
             this.btnHuy.Text = "Hủy bỏ";
+            this.btnHuy.Click += new System.EventHandler(this.btnHuy_Click);
             // 
             // guna2Panel1
             // 
@@ -275,6 +277,7 @@
             this.btnQuaylai.Name = "btnQuaylai";
             this.btnQuaylai.Size = new System.Drawing.Size(67, 68);
             this.btnQuaylai.TabIndex = 13;
+            this.btnQuaylai.Click += new System.EventHandler(this.btnQuaylai_Click);
             // 
             // guna2HtmlLabel6
             // 
@@ -402,7 +405,7 @@
             this.btnChonanh.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
             this.btnChonanh.FillColor = System.Drawing.Color.DarkGoldenrod;
             this.btnChonanh.FocusedColor = System.Drawing.Color.Goldenrod;
-            this.btnChonanh.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnChonanh.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
             this.btnChonanh.ForeColor = System.Drawing.Color.White;
             this.btnChonanh.Location = new System.Drawing.Point(36, 650);
             this.btnChonanh.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
@@ -410,6 +413,7 @@
             this.btnChonanh.Size = new System.Drawing.Size(36, 46);
             this.btnChonanh.TabIndex = 1;
             this.btnChonanh.Text = "Chọn ảnh";
+            this.btnChonanh.Click += new System.EventHandler(this.btnChonanh_Click);
             // 
             // picBia
             // 
