@@ -5,6 +5,7 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using HTTTQL_Kho_KimLamHien_Nhom10.Class;
+using HTTTQL_Kho_KimLamHien_Nhom10.BLL;
 
 namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
 {
@@ -12,6 +13,10 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
     {
         private string cheDo = "THEM";
         private string maXuongSua = "";
+
+        // Giá trị ban đầu, để biết người dùng đã sửa gì chưa
+        private string tenGoc = "", sdtGoc = "", diachiGoc = "";
+        private bool daLuu = false;
 
         public string MaXuongMoi = "";
         public string TenXuongMoi = "";
@@ -46,14 +51,29 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 pic1.SizeMode = PictureBoxSizeMode.Zoom;
             }
 
+            // Chỉ Quản lý kho và Giám đốc được thêm / sửa xưởng
+            if (!NguonnhapBLL.DuocQuanLy())
+            {
+                MessageBox.Show("Chỉ Quản lý kho và Giám đốc được thêm / sửa xưởng chế tác.", "Thông báo",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                daLuu = true;   // đóng luôn, không hỏi
+                this.BeginInvoke(new Action(this.Close));
+                return;
+            }
+
+            txtTenXuong.MaxLength = 100;
+            txtDiachi.MaxLength = 255;
             lblCanhbao.Visible = false;
             lblCanhbao.Text = "⚠ Xưởng chế tác đã tồn tại!";
+
+            this.FormClosing -= FrmThemxuong_FormClosing;
+            this.FormClosing += FrmThemxuong_FormClosing;
 
             if (cheDo == "SUA")
             {
                 this.Text = "Sửa xưởng chế tác";
                 label3.Text = "SỬA XƯỞNG CHẾ TÁC";
-                LoadThongTin();
+                if (!LoadThongTin()) return;
             }
             else
             {
@@ -61,7 +81,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 label3.Text = "THÊM XƯỞNG CHẾ TÁC";
             }
 
-            txtTenXuong.Focus();
+            this.ActiveControl = txtTenXuong;
         }
 
         // Tự động sinh mã xưởng mới: XC001, XC002...
@@ -70,17 +90,11 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             string maMoi = "XC001";
             try
             {
-                string sql = "SELECT TOP 1 maxuong FROM xuong_che_tac WHERE maxuong LIKE 'XC%' ORDER BY maxuong DESC";
-                DataTable dt = Functions.GetDataToTable(sql);
-                if (dt != null && dt.Rows.Count > 0)
-                {
-                    string maCu = dt.Rows[0]["maxuong"].ToString().Trim();
-                    string soStr = maCu.Substring(2);
-                    if (int.TryParse(soStr, out int so))
-                    {
-                        maMoi = "XC" + (so + 1).ToString("D3");
-                    }
-                }
+                string sql = @"SELECT ISNULL(MAX(TRY_CAST(SUBSTRING(maxuong, 3, 10) AS INT)), 0)
+                               FROM xuong_che_tac
+                               WHERE maxuong LIKE 'XC%'";
+                int so = Convert.ToInt32(Functions.ExecuteScalarParam(sql) ?? 0);
+                maMoi = "XC" + (so + 1).ToString("D3");
             }
             catch
             {
@@ -89,18 +103,34 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             return maMoi;
         }
 
-        // Kiểm tra trùng tên xưởng trong CSDL
+        // Kiểm tra trùng tên xưởng trong CSDL (không phân biệt hoa thường, bỏ khoảng trắng 2 đầu)
         private bool KiemTraTenTrung(string tenXuong)
         {
             try
             {
-                string sql = $"SELECT COUNT(*) FROM xuong_che_tac WHERE tenxuong = N'{tenXuong}'";
-                if (cheDo == "SUA")
-                {
-                    sql += $" AND maxuong <> '{maXuongSua}'";
-                }
-                int count = Convert.ToInt32(Functions.ExecuteScalarParam(sql) ?? 0);
-                return count > 0;
+                string sql = @"SELECT COUNT(*) FROM xuong_che_tac
+                               WHERE LTRIM(RTRIM(tenxuong)) = @ten AND maxuong <> @ma";
+                object kq = Functions.ExecuteScalarParam(sql,
+                    new SqlParameter("@ten", tenXuong),
+                    new SqlParameter("@ma", cheDo == "SUA" ? maXuongSua : ""));
+                return Convert.ToInt32(kq ?? 0) > 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        // Số điện thoại đã thuộc xưởng khác chưa
+        private bool KiemTraSDTTrung(string sdt)
+        {
+            try
+            {
+                string sql = "SELECT COUNT(*) FROM xuong_che_tac WHERE sdt = @sdt AND maxuong <> @ma";
+                object kq = Functions.ExecuteScalarParam(sql,
+                    new SqlParameter("@sdt", sdt),
+                    new SqlParameter("@ma", cheDo == "SUA" ? maXuongSua : ""));
+                return Convert.ToInt32(kq ?? 0) > 0;
             }
             catch
             {
@@ -125,29 +155,42 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             lblCanhbao.Visible = false;
         }
 
-        private void LoadThongTin()
+        private string LaySDT()
+        {
+            return mskSDT.Text.Replace("(", "").Replace(")", "").Replace("-", "").Replace(" ", "").Replace("_", "").Trim();
+        }
+
+        private bool LoadThongTin()
         {
             try
             {
-                string sql = $"SELECT maxuong, tenxuong, sdt, diachi FROM xuong_che_tac WHERE maxuong = '{maXuongSua}'";
-                DataTable dt = Functions.GetDataToTable(sql);
+                string sql = "SELECT maxuong, tenxuong, sdt, diachi FROM xuong_che_tac WHERE maxuong = @ma";
+                DataTable dt = Functions.GetDataToTableParam(sql, new SqlParameter("@ma", maXuongSua));
 
                 if (dt == null || dt.Rows.Count == 0)
                 {
                     MessageBox.Show("Không tìm thấy thông tin xưởng chế tác!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    this.Close();
-                    return;
+                    daLuu = true;
+                    this.BeginInvoke(new Action(this.Close));
+                    return false;
                 }
 
                 DataRow row = dt.Rows[0];
-                txtTenXuong.Text = row["tenxuong"].ToString();
-                mskSDT.Text = row["sdt"].ToString();
-                txtDiachi.Text = row["diachi"].ToString();
+                txtTenXuong.Text = row["tenxuong"].ToString().Trim();
+                mskSDT.Text = row["sdt"].ToString().Trim();
+                txtDiachi.Text = row["diachi"].ToString().Trim();
+
+                tenGoc = txtTenXuong.Text;
+                sdtGoc = LaySDT();
+                diachiGoc = txtDiachi.Text;
+                return true;
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Lỗi lấy thông tin: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                this.Close();
+                daLuu = true;
+                this.BeginInvoke(new Action(this.Close));
+                return false;
             }
         }
 
@@ -155,7 +198,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
         {
             string tenXuong = txtTenXuong.Text.Trim();
             string diaChi = txtDiachi.Text.Trim();
-            string rawSDT = mskSDT.Text.Replace("(", "").Replace(")", "").Replace("-", "").Replace(" ", "").Replace("_", "").Trim();
+            string rawSDT = LaySDT();
 
             // 1. Kiểm tra bắt buộc nhập tên xưởng
             if (string.IsNullOrEmpty(tenXuong))
@@ -166,7 +209,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             }
 
             // 2. Kiểm tra tên xưởng đã tồn tại
-            if (lblCanhbao.Visible || KiemTraTenTrung(tenXuong))
+            if (KiemTraTenTrung(tenXuong))
             {
                 MessageBox.Show("Xưởng chế tác đã tồn tại, vui lòng nhập tên khác!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 lblCanhbao.Visible = true;
@@ -174,7 +217,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 return;
             }
 
-            // 3. Kiểm tra số điện thoại
+            // 3. Kiểm tra số điện thoại: đủ 10 số, bắt đầu bằng 0, không trùng xưởng khác
             if (string.IsNullOrEmpty(rawSDT))
             {
                 MessageBox.Show("Vui lòng nhập số điện thoại!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -182,9 +225,23 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 return;
             }
 
-            if (!mskSDT.MaskFull || rawSDT.Length < 10)
+            if (!mskSDT.MaskFull || rawSDT.Length != 10)
             {
                 MessageBox.Show("Số điện thoại chưa nhập đủ 10 số. Vui lòng nhập đầy đủ!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                mskSDT.Focus();
+                return;
+            }
+
+            if (rawSDT[0] != '0')
+            {
+                MessageBox.Show("Số điện thoại phải bắt đầu bằng số 0!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                mskSDT.Focus();
+                return;
+            }
+
+            if (KiemTraSDTTrung(rawSDT))
+            {
+                MessageBox.Show("Số điện thoại đã được dùng cho xưởng chế tác khác!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 mskSDT.Focus();
                 return;
             }
@@ -197,6 +254,16 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 return;
             }
 
+            // Sửa mà không đổi gì thì đóng luôn
+            if (cheDo == "SUA" && !CoThayDoi())
+            {
+                MessageBox.Show("Thông tin xưởng chế tác không có thay đổi.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                daLuu = true;
+                this.DialogResult = DialogResult.Cancel;
+                this.Close();
+                return;
+            }
+
             // 5. Lưu vào Database
             try
             {
@@ -206,36 +273,35 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                     string sqlInsert = @"INSERT INTO xuong_che_tac (maxuong, tenxuong, sdt, diachi, trangthai)
                                          VALUES (@maxuong, @tenxuong, @sdt, @diachi, N'Hoạt động')";
 
-                    SqlParameter[] prms = new SqlParameter[]
-                    {
+                    Functions.ExecuteNonQueryParam(sqlInsert,
                         new SqlParameter("@maxuong", maMoi),
                         new SqlParameter("@tenxuong", tenXuong),
                         new SqlParameter("@sdt", rawSDT),
-                        new SqlParameter("@diachi", diaChi)
-                    };
-
-                    Functions.ExecuteNonQueryParam(sqlInsert, prms);
+                        new SqlParameter("@diachi", diaChi));
 
                     MaXuongMoi = maMoi;
                     TenXuongMoi = tenXuong;
 
-                    MessageBox.Show("Thêm xưởng chế tác mới thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Thêm xưởng chế tác mới thành công!\nMã xưởng: " + maMoi, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
                 {
                     string sqlUpdate = @"UPDATE xuong_che_tac 
                                          SET tenxuong = @tenxuong, sdt = @sdt, diachi = @diachi 
-                                         WHERE maxuong = @maxuong";
+                                         WHERE maxuong = @maxuong;
+                                         SELECT @@ROWCOUNT;";
 
-                    SqlParameter[] prms = new SqlParameter[]
-                    {
+                    object kq = Functions.ExecuteScalarParam(sqlUpdate,
                         new SqlParameter("@maxuong", maXuongSua),
                         new SqlParameter("@tenxuong", tenXuong),
                         new SqlParameter("@sdt", rawSDT),
-                        new SqlParameter("@diachi", diaChi)
-                    };
+                        new SqlParameter("@diachi", diaChi));
 
-                    Functions.ExecuteNonQueryParam(sqlUpdate, prms);
+                    if (Convert.ToInt32(kq ?? 0) == 0)
+                    {
+                        MessageBox.Show("Xưởng chế tác không còn tồn tại, không thể cập nhật!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
 
                     MaXuongMoi = maXuongSua;
                     TenXuongMoi = tenXuong;
@@ -243,6 +309,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                     MessageBox.Show("Cập nhật xưởng chế tác thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
 
+                daLuu = true;
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }
@@ -252,30 +319,31 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             }
         }
 
-        private bool IsDataChanged()
+        // Thêm: có nhập gì chưa. Sửa: có khác giá trị ban đầu không.
+        private bool CoThayDoi()
         {
-            if (!string.IsNullOrEmpty(txtTenXuong.Text.Trim())) return true;
-            string rawSDT = mskSDT.Text.Replace("(", "").Replace(")", "").Replace("-", "").Replace(" ", "").Replace("_", "").Trim();
-            if (!string.IsNullOrEmpty(rawSDT)) return true;
-            if (!string.IsNullOrEmpty(txtDiachi.Text.Trim())) return true;
-            return false;
+            return txtTenXuong.Text.Trim() != tenGoc
+                || LaySDT() != sdtGoc
+                || txtDiachi.Text.Trim() != diachiGoc;
         }
 
         private void btnHuy_Click(object sender, EventArgs e)
         {
-            if (!IsDataChanged())
+            this.Close();   // hỏi xác nhận trong FormClosing
+        }
+
+        // Bấm Hủy hoặc dấu X: còn dữ liệu chưa lưu thì hỏi lại
+        private void FrmThemxuong_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (daLuu || !CoThayDoi()) return;
+
+            if (MessageBox.Show("Dữ liệu đã nhập chưa được lưu. Bạn có muốn hủy không?", "Xác nhận",
+                MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK)
             {
-                this.DialogResult = DialogResult.Cancel;
-                this.Close();
+                e.Cancel = true;
                 return;
             }
-
-            if (MessageBox.Show("Dữ liệu đã nhập chưa được lưu. Bạn có muốn hủy không?", "Thông báo",
-                MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.OK)
-            {
-                this.DialogResult = DialogResult.Cancel;
-                this.Close();
-            }
+            this.DialogResult = DialogResult.Cancel;
         }
     }
 }

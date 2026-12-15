@@ -27,10 +27,11 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.BLL
             return new[] { LOC_TATCA, TT_HOATDONG, TT_NGUNG };
         }
         // trangthai = "Tất cả" hoặc rỗng: không lọc
-        public static DataTable LayDanhSach(bool laNCC, string tukhoa, string trangthai)
+        // ten: ô tìm theo tên, ma: ô tìm theo mã (để trống = không lọc)
+        public static DataTable LayDanhSach(bool laNCC, string ten, string ma, string trangthai)
         {
             string tt = (trangthai == null || trangthai == LOC_TATCA) ? "" : trangthai;
-            return NguonnhapDAL.LayDanhSach(laNCC, (tukhoa ?? "").Trim(), tt, TT_NHAP_DAHUY);
+            return NguonnhapDAL.LayDanhSach(laNCC, (ten ?? "").Trim(), (ma ?? "").Trim(), tt, TT_NHAP_DAHUY);
         }
         public static void DemTrangThai(DataTable dt, out int tong, out int hoatDong, out int ngung)
         {

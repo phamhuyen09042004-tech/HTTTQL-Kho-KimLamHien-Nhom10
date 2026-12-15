@@ -42,10 +42,11 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             dtgridX.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dtgridX.MultiSelect = false;
             dtgridX.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            txtMaNCC.ReadOnly = true;   // hiện mã của dòng đang chọn
+            txtMaNCC.ReadOnly = false;   // ô tìm theo mã
+            txtMaNCC.PlaceholderText = "Nhập mã xưởng...";
             duocQuanLy = NguonnhapBLL.DuocQuanLy();
             btnThem.Enabled = duocQuanLy;
-            txtTimkiem.PlaceholderText = "Nhập mã hoặc tên xưởng...";
+            txtTimkiem.PlaceholderText = "Nhập tên xưởng...";
             label4.AutoSize = true;
             label5.AutoSize = true;
             label2.AutoSize = true;
@@ -60,6 +61,8 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             // -= trước để không gắn đôi nếu Designer đã gắn sẵn
             txtTimkiem.TextChanged -= txtTimkiem_TextChanged;
             txtTimkiem.TextChanged += txtTimkiem_TextChanged;
+            txtMaNCC.TextChanged -= txtMa_TextChanged;
+            txtMaNCC.TextChanged += txtMa_TextChanged;
             cboTrangthai.SelectedIndexChanged -= cboTrangthai_SelectedIndexChanged;
             cboTrangthai.SelectedIndexChanged += cboTrangthai_SelectedIndexChanged;
             dtgridX.SelectionChanged -= grid_SelectionChanged;
@@ -88,7 +91,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
         {
             try
             {
-                DataTable dt = NguonnhapBLL.LayDanhSach(LA_NCC, txtTimkiem.Text, Convert.ToString(cboTrangthai.SelectedItem));
+                DataTable dt = NguonnhapBLL.LayDanhSach(LA_NCC, txtTimkiem.Text, txtMaNCC.Text, Convert.ToString(cboTrangthai.SelectedItem));
                 dtHienTai = dt;
                 dtgridX.DataSource = dt;
 
@@ -163,17 +166,20 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
         {
             HienDongDangChon();
         }
-        // Mã của dòng đang chọn; nút Khóa đổi chữ theo trạng thái
+        // Nút Sửa / Khóa theo dòng đang chọn; nút Khóa đổi chữ theo trạng thái
         private void HienDongDangChon()
         {
             DataRow r = LayDongChon();
-            txtMaNCC.Text = r == null ? "" : Convert.ToString(r["ma"]);
             btnSua.Enabled = duocQuanLy && r != null;
             btnKhoa.Enabled = duocQuanLy && r != null;
             btnKhoa.Text = (r == null || NguonnhapBLL.DangHoatDong(Convert.ToString(r["trangthai"]))) ? "Khóa" : "Mở khóa";
         }
         // ===================== LỌC =====================
         private void txtTimkiem_TextChanged(object sender, EventArgs e)
+        {
+            TaiDuLieu(null);
+        }
+        private void txtMa_TextChanged(object sender, EventArgs e)
         {
             TaiDuLieu(null);
         }

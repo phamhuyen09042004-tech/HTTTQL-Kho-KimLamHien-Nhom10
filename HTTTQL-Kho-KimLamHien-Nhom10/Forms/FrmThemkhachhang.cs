@@ -50,9 +50,13 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 GanGiaTriSDT(PreFilledSDT);
             }
 
-            // Focus vào ô họ tên
+            // Địa chỉ là bắt buộc nên nhãn cũng có dấu *
+            Control lblDC = LayControl("lblDiachi");
+            if (lblDC != null) lblDC.Text = "Địa chỉ*:";
+
+            // Đặt ô họ tên làm ô đang nhập (Focus() trong Load không có tác dụng vì form chưa hiện)
             Control txtName = LayControl("txtHoten") ?? LayControl("txtTenKH");
-            if (txtName != null) txtName.Focus();
+            if (txtName != null) this.ActiveControl = txtName;
         }
 
         // Tự động sinh mã khách hàng KH0001, KH0002...
@@ -61,17 +65,11 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             string maMoi = "KH0001";
             try
             {
-                string sql = "SELECT TOP 1 makh FROM khach_hang WHERE makh LIKE 'KH%' ORDER BY makh DESC";
-                DataTable dt = Functions.GetDataToTable(sql);
-                if (dt != null && dt.Rows.Count > 0)
-                {
-                    string maCu = dt.Rows[0]["makh"].ToString().Trim();
-                    string soStr = maCu.Substring(2);
-                    if (int.TryParse(soStr, out int so))
-                    {
-                        maMoi = "KH" + (so + 1).ToString("D4");
-                    }
-                }
+                // Lấy số lớn nhất (so theo số, không theo chuỗi, để KH10000 không bị xếp trước KH9999)
+                string sql = @"SELECT ISNULL(MAX(TRY_CAST(SUBSTRING(makh, 3, 10) AS INT)), 0)
+                               FROM khach_hang WHERE makh LIKE 'KH%'";
+                int so = Convert.ToInt32(Functions.ExecuteScalarParam(sql) ?? 0);
+                maMoi = "KH" + (so + 1).ToString("D4");
             }
             catch
             {
@@ -102,9 +100,16 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 return;
             }
 
-            if (rawSDT.Length < 10)
+            if (rawSDT.Length != 10)
             {
                 HienThongBaoLoi("⚠ Số điện thoại chưa nhập đủ 10 số!");
+                FocusControl("txtSDT", "mskSDT");
+                return;
+            }
+
+            if (rawSDT[0] != '0')
+            {
+                HienThongBaoLoi("⚠ Số điện thoại phải bắt đầu bằng số 0!");
                 FocusControl("txtSDT", "mskSDT");
                 return;
             }
@@ -120,8 +125,8 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             // 4. Kiểm tra trùng số điện thoại trong DB
             try
             {
-                string sqlCheck = $"SELECT COUNT(*) FROM khach_hang WHERE sdt = '{rawSDT}'";
-                int count = Convert.ToInt32(Functions.ExecuteScalarParam(sqlCheck) ?? 0);
+                string sqlCheck = "SELECT COUNT(*) FROM khach_hang WHERE sdt = @sdt";
+                int count = Convert.ToInt32(Functions.ExecuteScalarParam(sqlCheck, new SqlParameter("@sdt", rawSDT)) ?? 0);
                 if (count > 0)
                 {
                     HienThongBaoLoi($"⚠ Số điện thoại '{rawSDT}' đã được đăng ký cho khách hàng khác!");
@@ -160,6 +165,13 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
 
         private void btnHuy_Click(object sender, EventArgs e)
         {
+            // Đã nhập tên hoặc địa chỉ mà chưa lưu thì hỏi lại (SĐT điền sẵn từ hóa đơn không tính)
+            bool daNhap = !string.IsNullOrEmpty(LayTextControl("txtHoten") ?? LayTextControl("txtTenKH"))
+                       || !string.IsNullOrEmpty(LayTextControl("txtDiachi"));
+            if (daNhap && MessageBox.Show("Dữ liệu đã nhập chưa được lưu. Bạn có muốn hủy không?", "Xác nhận",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
             this.DialogResult = DialogResult.Cancel;
             this.Close();
         }
