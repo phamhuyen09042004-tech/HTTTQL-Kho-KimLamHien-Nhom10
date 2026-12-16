@@ -86,14 +86,14 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
         {
             try
             {
-                lblChoxacnhan.Text = "Chờ xác nhận: " + GiaodienBLL.LayDonChoXacNhan() + " đơn";
-                lblDanggiaohang.Text = "Đang xử lý: " + GiaodienBLL.LayDonDangXuLy() + " đơn";
+                lblChoxacnhan.Text = "Chờ xác nhận: " + GiaodienBLL.LayDonChoXacNhan().ToString("N0") + " đơn";
+                lblDanggiaohang.Text = "Hoàn thành: " + GiaodienBLL.LayDonHoanThanh().ToString("N0") + " đơn";
 
                 lblDoanhThu.Text = string.Format("{0:N0} VNĐ", GiaodienBLL.LayDoanhThuHomNay());
-                lblTonkho.Text = GiaodienBLL.LayTonKhoDauNgay() + " sản phẩm";
+                lblTonkho.Text = GiaodienBLL.LayTonKhoDauNgay().ToString("N0") + " sản phẩm";
 
-                btnChoduyet.Text = "Có " + GiaodienBLL.LayDeXuatChoDuyet() + " đơn đang chờ duyệt";
-                btnSachsaphet.Text = "Có " + GiaodienBLL.LayHangSapHet() + " mặt hàng sắp hết";
+                btnChoduyet.Text = "Có " + GiaodienBLL.LayDeXuatChoDuyet().ToString("N0") + " đơn đang chờ duyệt";
+                btnSachsaphet.Text = "Có " + GiaodienBLL.LayHangSapHet().ToString("N0") + " mặt hàng sắp hết";
 
                 lblClicktopbanchay.Text = "TOP SẢN PHẨM BÁN CHẠY THÁNG " + DateTime.Now.Month + "/" + DateTime.Now.Year;
 

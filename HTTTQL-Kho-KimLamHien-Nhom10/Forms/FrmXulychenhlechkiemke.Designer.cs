@@ -492,7 +492,7 @@
             this.btnGui.FillColor = System.Drawing.Color.DarkGoldenrod;
             this.btnGui.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnGui.ForeColor = System.Drawing.Color.White;
-            this.btnGui.Location = new System.Drawing.Point(1081, 1055);
+            this.btnGui.Location = new System.Drawing.Point(1081, 992);
             this.btnGui.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnGui.Name = "btnGui";
             this.btnGui.Size = new System.Drawing.Size(236, 56);

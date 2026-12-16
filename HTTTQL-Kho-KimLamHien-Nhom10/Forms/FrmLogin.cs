@@ -27,6 +27,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             InitializeComponent();
             Class.Functions.ApplyGlobalStyles(this);
             this.DoubleBuffered = true;
+            this.Resize += (s, ev) => CanIconMatKhau();
         }
         private void FrmLogin_Load(object sender, EventArgs e)
         {
@@ -49,6 +50,13 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             lblThongbao.Text = TB_QUEN;
             txtDangnhap.Focus();
             this.AcceptButton = btnDangnhap;
+            CanIconMatKhau();
+        }
+
+        private void CanIconMatKhau()
+        {
+            if (picShow == null || txtMatkhau == null) return;
+            picShow.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             picShow.Dock = DockStyle.None;
             picShow.SizeMode = PictureBoxSizeMode.StretchImage;
             picShow.Size = new Size(36, 36);
@@ -130,7 +138,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 {
                     session.Dangxuat();
                     this.Show();
-                    this.PerformLayout();
+                    CanIconMatKhau();
                     this.Invalidate(true);
                     this.Update();
                     ResetValue();

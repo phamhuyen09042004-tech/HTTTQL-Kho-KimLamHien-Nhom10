@@ -41,9 +41,15 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             lblChucvu.Text = "Chức vụ: " + session.Chucvu;
             lblTime.Text = DateTime.Now.ToString("'Hôm nay, 'HH:mm: 'Ngày' dd/MM/yy");
 
-            // Khởi động Timer cập nhật thời gian thực sau 50 giây
-            timerRealtime.Interval = 50000;
+            // Khởi động Timer cập nhật thời gian thực
+            timerRealtime.Interval = 1000;
+            timerRealtime.Tick -= TimerRealtime_Tick;
+            timerRealtime.Tick += TimerRealtime_Tick;
             timerRealtime.Start();
+        }
+        private void TimerRealtime_Tick(object sender, EventArgs e)
+        {
+            lblTime.Text = DateTime.Now.ToString("'Hôm nay, 'HH:mm: 'Ngày' dd/MM/yy");
         }
         private void GanSuKien()
         {

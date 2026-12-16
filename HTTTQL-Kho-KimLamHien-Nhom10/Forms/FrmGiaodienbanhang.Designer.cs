@@ -83,7 +83,7 @@
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Segoe UI", 16.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Underline))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label2.ForeColor = System.Drawing.Color.Maroon;
-            this.label2.Location = new System.Drawing.Point(338, 7);
+            this.label2.Location = new System.Drawing.Point(104, 7);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(353, 38);
             this.label2.TabIndex = 26;
@@ -269,7 +269,7 @@
             this.lblDonhang.Cursor = System.Windows.Forms.Cursors.Hand;
             this.lblDonhang.Font = new System.Drawing.Font("Segoe UI", 16.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Underline))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblDonhang.ForeColor = System.Drawing.Color.Maroon;
-            this.lblDonhang.Location = new System.Drawing.Point(338, 11);
+            this.lblDonhang.Location = new System.Drawing.Point(104, 11);
             this.lblDonhang.Name = "lblDonhang";
             this.lblDonhang.Size = new System.Drawing.Size(322, 38);
             this.lblDonhang.TabIndex = 42;
@@ -281,11 +281,10 @@
             this.lblChogiaohang.BackColor = System.Drawing.Color.Transparent;
             this.lblChogiaohang.Font = new System.Drawing.Font("Segoe UI", 13.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblChogiaohang.ForeColor = System.Drawing.Color.MediumBlue;
-            this.lblChogiaohang.Location = new System.Drawing.Point(519, 147);
+            this.lblChogiaohang.Location = new System.Drawing.Point(401, 156);
             this.lblChogiaohang.Name = "lblChogiaohang";
-            this.lblChogiaohang.Size = new System.Drawing.Size(212, 31);
+            this.lblChogiaohang.Size = new System.Drawing.Size(0, 31);
             this.lblChogiaohang.TabIndex = 40;
-            this.lblChogiaohang.Text = "Đơn chờ xác nhận:";
             // 
             // lblChoxacnhan
             // 
@@ -293,11 +292,10 @@
             this.lblChoxacnhan.BackColor = System.Drawing.Color.Transparent;
             this.lblChoxacnhan.Font = new System.Drawing.Font("Segoe UI", 13.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblChoxacnhan.ForeColor = System.Drawing.Color.DarkGoldenrod;
-            this.lblChoxacnhan.Location = new System.Drawing.Point(519, 70);
+            this.lblChoxacnhan.Location = new System.Drawing.Point(401, 63);
             this.lblChoxacnhan.Name = "lblChoxacnhan";
-            this.lblChoxacnhan.Size = new System.Drawing.Size(212, 31);
+            this.lblChoxacnhan.Size = new System.Drawing.Size(0, 31);
             this.lblChoxacnhan.TabIndex = 39;
-            this.lblChoxacnhan.Text = "Đơn chờ xác nhận:";
             // 
             // guna2Separator8
             // 
@@ -306,7 +304,7 @@
             this.guna2Separator8.Location = new System.Drawing.Point(16, 204);
             this.guna2Separator8.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.guna2Separator8.Name = "guna2Separator8";
-            this.guna2Separator8.Size = new System.Drawing.Size(1112, 10);
+            this.guna2Separator8.Size = new System.Drawing.Size(500, 10);
             this.guna2Separator8.TabIndex = 37;
             // 
             // guna2Separator6
@@ -316,7 +314,7 @@
             this.guna2Separator6.Location = new System.Drawing.Point(16, 112);
             this.guna2Separator6.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.guna2Separator6.Name = "guna2Separator6";
-            this.guna2Separator6.Size = new System.Drawing.Size(1112, 10);
+            this.guna2Separator6.Size = new System.Drawing.Size(500, 10);
             this.guna2Separator6.TabIndex = 36;
             // 
             // label6
@@ -353,7 +351,7 @@
             | System.Windows.Forms.AnchorStyles.Left)));
             this.ChartDoanhthu.Location = new System.Drawing.Point(16, 64);
             this.ChartDoanhthu.Name = "ChartDoanhthu";
-            this.ChartDoanhthu.Size = new System.Drawing.Size(1112, 371);
+            this.ChartDoanhthu.Size = new System.Drawing.Size(500, 371);
             this.ChartDoanhthu.TabIndex = 25;
             this.ChartDoanhthu.Text = "cartesianChart1";
             // 

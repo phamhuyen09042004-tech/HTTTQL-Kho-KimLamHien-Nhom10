@@ -60,6 +60,91 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.BLL
         {
             return KiemkeDAL.LayChiTiet(maphieukiemke);
         }
+        // ===================== TẠO / NHẬP KẾT QUẢ KIỂM KÊ =====================
+        public static void LayThongTinTaoPhieu(string makho, out string tenkho, out string maphieuDuKien,
+                                               out string maYeuCau, out DataTable dsHang)
+        {
+            if (!session.DaDangnhap())
+                throw new Exception("Phiên đăng nhập đã hết, vui lòng đăng nhập lại.");
+            if (!session.LaQuanLyKho())
+                throw new Exception("Chỉ Quản lý kho được thực hiện kiểm kê kho.");
+            if (string.IsNullOrWhiteSpace(makho))
+                throw new Exception("Không xác định được kho hàng cần kiểm kê!");
+
+            DataTable dtCho = YeucaukiemkeBLL.LayPhieuChuaHoanTat(makho);
+            if (!YeucaukiemkeBLL.DuocKiemKe(dtCho))
+                throw new Exception("Kho này đang có phiếu kiểm kê chưa hoàn tất, vui lòng hoàn tất trước.\n\n" +
+                                    YeucaukiemkeBLL.MoTaPhieuDangDo(dtCho));
+
+            tenkho = KiemkeDAL.LayTenKho(makho);
+            if (string.IsNullOrWhiteSpace(tenkho))
+                tenkho = makho == YeucaukiemkeBLL.KHO_VANG ? "Kho vàng"
+                       : (makho == YeucaukiemkeBLL.KHO_BAC ? "Kho bạc" : makho);
+
+            DataRow yeuCau = YeucaukiemkeBLL.LayYeuCauCuaKho(dtCho);
+            if (yeuCau != null)
+            {
+                maYeuCau = Convert.ToString(yeuCau["maphieukiemke"]);
+                maphieuDuKien = maYeuCau;
+            }
+            else
+            {
+                maYeuCau = "";
+                maphieuDuKien = KiemkeDAL.LaySinhMaPhieuTam();
+            }
+
+            dsHang = KiemkeDAL.LayHangHoaTheoKho(makho);
+            dsHang.Columns.Add("soluongtt", typeof(int));
+            dsHang.Columns.Add("chenhlech", typeof(int));
+            foreach (DataRow r in dsHang.Rows)
+            {
+                int ht = SoNguyen(r["soluonght"]);
+                r["soluonght"] = ht;
+                r["soluongtt"] = ht;
+                r["chenhlech"] = 0;
+            }
+        }
+
+        public static void LayThongTinXemPhieu(string maphieukiemke, out DataRow phieu, out DataTable ct)
+        {
+            phieu = LayPhieu(maphieukiemke);
+            ct = KiemkeDAL.LayChiTietDeXem(maphieukiemke);
+        }
+
+        public static string LuuKetQuaKiemKe(string maYeuCau, string makho, DataTable dsHang, out string trangThaiKetQua)
+        {
+            if (!session.DaDangnhap())
+                throw new Exception("Phiên đăng nhập đã hết, vui lòng đăng nhập lại.");
+            if (!session.LaQuanLyKho())
+                throw new Exception("Chỉ Quản lý kho được lưu phiếu kiểm kê.");
+            if (string.IsNullOrWhiteSpace(makho))
+                throw new Exception("Không xác định được kho hàng cần kiểm kê!");
+            if (dsHang == null || dsHang.Rows.Count == 0)
+                throw new Exception("Kho này chưa có mặt hàng nào để kiểm kê.");
+
+            bool coChenhLech = false;
+            foreach (DataRow r in dsHang.Rows)
+            {
+                if (r.RowState == DataRowState.Deleted) continue;
+
+                string tenHang = Convert.ToString(r["tenhang"]);
+                object valTt = r["soluongtt"];
+                int sltt;
+                if (valTt == null || valTt == DBNull.Value || !int.TryParse(Convert.ToString(valTt), out sltt) || sltt < 0)
+                    throw new Exception("Số lượng thực tế của mặt hàng \"" + tenHang + "\" phải là số nguyên không âm!");
+
+                int slht = SoNguyen(r["soluonght"]);
+                int cl = sltt - slht;
+                r["soluonght"] = slht;
+                r["soluongtt"] = sltt;
+                r["chenhlech"] = cl;
+                if (cl != 0) coChenhLech = true;
+            }
+
+            trangThaiKetQua = coChenhLech ? TT_CHOXULY : TT_HOANTAT;
+            return KiemkeDAL.LuuPhieuKiemKe(maYeuCau, makho, session.MaNhanVien, DateTime.Now,
+                trangThaiKetQua, YeucaukiemkeBLL.TT_CHOKIEMKE, TT_HOANTAT, dsHang);
+        }
         // Phiếu "Chờ xử lý" có dòng chênh lệch thì Quản lý kho được mở màn hình xử lý
         public static bool CanXuLy(string trangthai, int soDongLech)
         {
