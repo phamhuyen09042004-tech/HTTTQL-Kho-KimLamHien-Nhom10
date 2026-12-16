@@ -56,8 +56,12 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             }
             catch { }
 
-            // Khởi động Timer cập nhật thời gian thực sau 50 giây
-            timerRealtime.Interval = 50000;
+            label6.Text = "Đơn đã hoàn tất:";
+
+            // Khởi động Timer cập nhật thời gian thực, mỗi 30 giây tải lại số liệu
+            timerRealtime.Interval = 1000;
+            timerRealtime.Tick -= TimerRealtime_Tick;
+            timerRealtime.Tick += TimerRealtime_Tick;
             timerRealtime.Start();
             TaiDuLieu();
         }
@@ -65,7 +69,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
         {
             lblTime.Text = DateTime.Now.ToString("'Hôm nay, 'HH:mm: 'Ngày' dd/MM/yy");
             demGiay++;
-            if (demGiay >= 50)
+            if (demGiay >= 30)
             {
                 demGiay = 0;
                 TaiDuLieu();
@@ -75,13 +79,13 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
         {
             try
             {
-                lblChoxacnhan.Text = "Chờ xác nhận: " + GiaodienBLL.LayDonChoXacNhan() + " đơn";
-                lblChogiaohang.Text = "Đang xử lý: " + GiaodienBLL.LayDonDangXuLy() + " đơn";
+                lblChoxacnhan.Text = GiaodienBLL.LayDonChoXacNhan().ToString("N0") + " đơn";
+                lblChogiaohang.Text = GiaodienBLL.LayDonHoanThanh().ToString("N0") + " đơn";
 
                 lblDoanhThu.Text = string.Format("{0:N0} VNĐ", GiaodienBLL.LayDoanhThuHomNay());
 
                 lblClicktopbanchay.Text = "TOP SẢN PHẨM BÁN CHẠY T" + DateTime.Now.Month + "/" + DateTime.Now.Year;
-                btnSachsaphet.Text = "Có " + GiaodienBLL.LayHangSapHet() + " mặt hàng sắp hết";
+                btnSachsaphet.Text = "Có " + GiaodienBLL.LayHangSapHet().ToString("N0") + " mặt hàng sắp hết";
 
                 VeBieuDoDoanhThu();
                 VeBieuDoTop5();

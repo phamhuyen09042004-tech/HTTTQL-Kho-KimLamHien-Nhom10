@@ -240,13 +240,33 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Class
         {
             if (parent == null) return;
             string formName = parent.FindForm()?.Name ?? "";
-            bool isDashboardForm = formName == "FrmGiaodienAdmin" ||
-                                   formName == "FrmGiaodienbanhang" ||
-                                   formName == "FrmGiaodienquanlykho" ||
-                                   formName == "FrmGiaodienKT" ||
-                                   formName == "FrmMain" ||
-                                   formName == "FrmLogin";
-            ApplyGlobalStylesInternal(parent, isDashboardForm);
+            bool isDashboardForm =
+                string.Equals(formName, "FrmGiaodienadmin", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(formName, "FrmGiaodienbanhang", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(formName, "FrmGiaodienquanlykho", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(formName, "FrmGiaodienKT", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(formName, "FrmMain", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(formName, "FrmLogin", StringComparison.OrdinalIgnoreCase);
+
+            parent.SuspendLayout();
+            try
+            {
+                ApplyGlobalStylesInternal(parent, isDashboardForm);
+            }
+            finally
+            {
+                parent.ResumeLayout(false);
+            }
+        }
+
+        private static void SetFontKeepSize(Control ctrl, System.Drawing.Font font)
+        {
+            System.Drawing.Size originalSize = ctrl.Size;
+            ctrl.Font = font;
+            if (ctrl.Dock == DockStyle.None && ctrl.Size != originalSize)
+            {
+                ctrl.Size = originalSize;
+            }
         }
 
         private static void ApplyGlobalStylesInternal(Control parent, bool isDashboardForm)
@@ -256,15 +276,15 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Class
                 string typeName = ctrl.GetType().Name;
                 if (ctrl is TextBoxBase || typeName.Contains("TextBox"))
                 {
-                    ctrl.Font = new System.Drawing.Font("Segoe UI", 11f, System.Drawing.FontStyle.Regular);
+                    SetFontKeepSize(ctrl, new System.Drawing.Font("Segoe UI", 11f, System.Drawing.FontStyle.Regular));
                 }
                 else if (ctrl is ComboBox || typeName == "Guna2ComboBox")
                 {
-                    ctrl.Font = new System.Drawing.Font("Segoe UI", 11f, System.Drawing.FontStyle.Regular);
+                    SetFontKeepSize(ctrl, new System.Drawing.Font("Segoe UI", 11f, System.Drawing.FontStyle.Regular));
                 }
                 else if (!isDashboardForm && (ctrl is Button || typeName == "Guna2Button"))
                 {
-                    ctrl.Font = new System.Drawing.Font("Segoe UI", 12f, System.Drawing.FontStyle.Bold);
+                    SetFontKeepSize(ctrl, new System.Drawing.Font("Segoe UI", 12f, System.Drawing.FontStyle.Bold));
                 }
                 else if (ctrl is DataGridView)
                 {

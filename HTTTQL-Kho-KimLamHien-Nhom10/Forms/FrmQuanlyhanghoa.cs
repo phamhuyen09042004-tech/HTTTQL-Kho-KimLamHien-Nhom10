@@ -242,7 +242,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
 
         private void btnThem_Click(object sender, EventArgs e)
         {
-            MoForm(null);   // TODO: new FrmThemhanghoa()
+            MoForm(new FrmThemhanghoa());   // TODO: new FrmThemhanghoa()
         }
         private void MoForm(Form f)
         {

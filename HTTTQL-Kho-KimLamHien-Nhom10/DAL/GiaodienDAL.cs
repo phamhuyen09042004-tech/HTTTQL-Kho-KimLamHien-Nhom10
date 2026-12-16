@@ -27,23 +27,35 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.DAL
             string sql = "SELECT COUNT(*) FROM phieu_de_xuat_nhap WHERE trangthai = @tt";
             return Convert.ToInt32(Functions.ExecuteScalarParam(sql, new SqlParameter("@tt", trangthai)));
         }
+        public static int DemDeXuatTrongDanhSach(string tt1, string tt2)
+        {
+            string sql = "SELECT COUNT(*) FROM phieu_de_xuat_nhap WHERE trangthai IN (@tt1, @tt2)";
+            return Convert.ToInt32(Functions.ExecuteScalarParam(sql,
+                new SqlParameter("@tt1", tt1),
+                new SqlParameter("@tt2", tt2)));
+        }
         public static int DemHangSapHet()
         {
-            string sql = "SELECT COUNT(*) FROM hang_hoa WHERE soluongton < muctontoithieu";
+            string sql = "SELECT COUNT(*) FROM hang_hoa WHERE ISNULL(soluongton, 0) < ISNULL(muctontoithieu, 0)";
             return Convert.ToInt32(Functions.ExecuteScalarParam(sql));
         }
-        public static int TongNhapTruocHomNay(string trangthai)
+        public static int TongTonKhoHienTai()
+        {
+            string sql = "SELECT ISNULL(SUM(CAST(ISNULL(soluongton, 0) AS int)), 0) FROM hang_hoa";
+            return Convert.ToInt32(Functions.ExecuteScalarParam(sql));
+        }
+        public static int TongNhapTuHomNay(string trangthai)
         {
             string sql = "SELECT ISNULL(SUM(ct.soluong), 0) " +
                          "FROM ct_phieu_nhap ct JOIN phieu_nhap_kho p ON ct.maphieunhap = p.maphieunhap " +
-                         "WHERE p.trangthai = @tt AND CAST(p.ngaynhap AS date) < CAST(GETDATE() AS date)";
+                         "WHERE p.trangthai = @tt AND CAST(p.ngaynhap AS date) >= CAST(GETDATE() AS date)";
             return Convert.ToInt32(Functions.ExecuteScalarParam(sql, new SqlParameter("@tt", trangthai)));
         }
-        public static int TongXuatTruocHomNay(string trangthai)
+        public static int TongXuatTuHomNay(string trangthai)
         {
             string sql = "SELECT ISNULL(SUM(ct.soluong), 0) " +
                          "FROM ct_phieu_xuat ct JOIN phieu_xuat_kho p ON ct.maphieuxuat = p.maphieuxuat " +
-                         "WHERE p.trangthai = @tt AND CAST(p.ngayxuat AS date) < CAST(GETDATE() AS date)";
+                         "WHERE p.trangthai = @tt AND CAST(p.ngayxuat AS date) >= CAST(GETDATE() AS date)";
             return Convert.ToInt32(Functions.ExecuteScalarParam(sql, new SqlParameter("@tt", trangthai)));
         }
         // Doanh thu theo từng ngày trong 7 ngày gần nhất (chỉ trả về những ngày có đơn)

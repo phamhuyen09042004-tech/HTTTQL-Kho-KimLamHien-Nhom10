@@ -46,6 +46,10 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             guna2TextBox2.ReadOnly = true;
             dtpThoigian.Enabled = false;
             txtLydo.MaxLength = 255;
+            btnGui.Text = "Lưu xử lý";
+            btnGui.Top = btnHuy.Top;
+            btnGui.Visible = true;
+            btnGui.BringToFront();
             btnHuy.Text = "Hủy";
 
             dtgridPhieudx.ReadOnly = true;

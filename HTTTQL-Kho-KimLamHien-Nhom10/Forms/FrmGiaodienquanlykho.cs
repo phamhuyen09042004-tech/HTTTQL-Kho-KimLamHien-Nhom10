@@ -54,6 +54,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                 btnQlyPKK.Image = Image.FromFile(Application.StartupPath + @"\Images\Giaodien\create3.png");
                 btnQlySP.Image = Image.FromFile(Application.StartupPath + @"\Images\Giaodien\category.png");
                 btnTheodoitonkho.Image = Image.FromFile(Application.StartupPath + @"\Images\Giaodien\history.png");
+                btnQlygiavon.Image = Image.FromFile(Application.StartupPath + @"\Images\Giaodien\history.png");
             }
             catch { }
 
@@ -61,7 +62,41 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             lblChucvu.Text = "Chức vụ: " + session.Chucvu;
             lblTime.Text = DateTime.Now.ToString("'Hôm nay, 'HH:mm: 'Ngày' dd/MM/yy");
 
-            // Kiểm tra thông báo yêu cầu kiểm kê từ admin
+            // Kiểm tra thông báo yêu cầu kiểm kê chưa giải quyết từ Giám đốc (trong CSDL và session nếu có)
+            HienThongBaoYeuCauKiemKe();
+
+            // Khởi động Timer cập nhật thời gian thực, mỗi 30 giây tải lại số liệu
+            timerRealtime.Interval = 1000;
+            timerRealtime.Tick -= TimerRealtime_Tick;
+            timerRealtime.Tick += TimerRealtime_Tick;
+            timerRealtime.Start();
+            TaiDuLieu();
+        }
+
+        private void HienThongBaoYeuCauKiemKe()
+        {
+            try
+            {
+                DataTable dtYeuCau = YeucaukiemkeBLL.LayYeuCauDangCho();
+                if (dtYeuCau != null && dtYeuCau.Rows.Count > 0)
+                {
+                    StringBuilder sb = new StringBuilder();
+                    sb.AppendLine("📋 CÓ " + dtYeuCau.Rows.Count + " YÊU CẦU KIỂM KÊ TỪ GIÁM ĐỐC CHƯA XỬ LÝ:");
+                    sb.AppendLine();
+                    foreach (DataRow r in dtYeuCau.Rows)
+                    {
+                        sb.AppendLine("Kho: " + Convert.ToString(r["tenkho"]));
+                        sb.AppendLine(YeucaukiemkeBLL.MoTaPhieu(r, "Người yêu cầu"));
+                        sb.AppendLine();
+                    }
+                    sb.Append("Vui lòng vào mục \"Tạo phiếu kiểm kê\" để chọn kho và thực hiện kiểm kê.");
+                    MessageBox.Show(sb.ToString(), "Thông báo từ Giám đốc",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+            }
+            catch { }
+
             if (!string.IsNullOrEmpty(session.YeuCauKiemKeNhanVien)
                 && session.YeuCauKiemKeNhanVien == session.MaNhanVien
                 && !session.DaDocYeuCauKiemKe)
@@ -72,18 +107,13 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 session.DaDocYeuCauKiemKe = true;
             }
-
-            // Khởi động Timer cập nhật thời gian thực sau 50 giây
-            timerRealtime.Interval = 50000;
-            timerRealtime.Tick += TimerRealtime_Tick;
-            timerRealtime.Start();
-            TaiDuLieu();
         }
+
         private void TimerRealtime_Tick(object sender, EventArgs e)
         {
             lblTime.Text = DateTime.Now.ToString("'Hôm nay, 'HH:mm: 'Ngày' dd/MM/yy");
             demGiay++;
-            if (demGiay >= 50)
+            if (demGiay >= 30)
             {
                 demGiay = 0;
                 TaiDuLieu();
@@ -93,13 +123,14 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
         {
             try
             {
-                lblTonkho.Text = GiaodienBLL.LayTonKhoDauNgay() + " sản phẩm";
+                lblTonkho.Text = GiaodienBLL.LayTonKhoDauNgay().ToString("N0") + " sản phẩm";
 
-                lblNhap.Text = GiaodienBLL.LayDeXuatChoXacNhan() + " đơn";
-                lblChoduyet.Text = GiaodienBLL.LayDeXuatChoDuyet() + " đơn";
-                lblDaduyet.Text = GiaodienBLL.LayDeXuatDaDuyet() + " đơn";
+                lblNhap.Text = GiaodienBLL.LayDeXuatChoXacNhan().ToString("N0") + " đơn";
+                lblChoduyet.Text = GiaodienBLL.LayDeXuatChoDuyet().ToString("N0") + " đơn";
+                lblDaduyet.Text = GiaodienBLL.LayDeXuatDaDuyet().ToString("N0") + " đơn";
 
-                btnSachsaphet.Text = "Có " + GiaodienBLL.LayHangSapHet() + " mặt hàng sắp hết";
+                btnSachsaphet.Text = "Có " + GiaodienBLL.LayHangSapHet().ToString("N0") + " mặt hàng sắp hết";
+                lblClicktopbanchay.Text = "TOP SẢN PHẨM BÁN CHẠY THÁNG " + DateTime.Now.Month + "/" + DateTime.Now.Year;
 
                 VeBieuDoTop5();
             }
@@ -162,13 +193,15 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.Forms
             GanClick(btnQlySP, () => new FrmQuanlyhanghoa());           // Quản lý sản phẩm
             GanClick(btnQlyPKK, () => new FrmQuanlyphieukiemke());          // Quản lý phiếu kiểm kê
             GanClick(btnTheodoitonkho, () => new FrmTheodoitonkho());
+            GanClick(btnQlygiavon, () => new FrmQuanlygiavon());             // Quản lý giá vốn
 
-            // --- Nút Số vàng sắp hết -> Theo dõi tồn kho ---
-            GanClick(btnSachsaphet, () => new FrmBaocaotonkho());
+            // --- Nút Số vàng sắp hết -> Báo cáo tồn kho (tick cảnh báo ngưỡng tồn) ---
+            GanClick(btnSachsaphet, () => new FrmBaocaotonkho(true));
 
-            // --- Khối tồn kho đầu ngày -> Theo dõi tồn kho ---
-            GanClick(lblClickTonkho, () => new FrmBaocaotonkho());
-            GanClick(lblTonkho, () => new FrmBaocaotonkho());
+            // --- Khối tồn kho đầu ngày -> Báo cáo tồn kho (không tick cảnh báo ngưỡng tồn) ---
+            GanClick(pnlDoanhthu, () => new FrmBaocaotonkho(false));
+            GanClick(lblClickTonkho, () => new FrmBaocaotonkho(false));
+            GanClick(lblTonkho, () => new FrmBaocaotonkho(false));
 
             // --- Khối theo dõi phiếu nhập -> Quản lý đơn đề xuất nhập ---
             GanClick(lblTime, () => new FrmQuanlydondexuat());

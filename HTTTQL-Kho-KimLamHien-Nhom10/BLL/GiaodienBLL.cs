@@ -19,7 +19,8 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.BLL
         private const string TT_NHAP_HOANTHANH = "Hoàn thành";
         private const string TT_XUAT_HOANTHANH = "Hoàn thành";
         private const string TT_DEXUAT_DADUYET = "Đã duyệt";
-        private const string TT_DEXUAT_NHAP = "Chờ xác nhận";
+        private const string TT_DEXUAT_DANHAP = "Đã xác nhận";
+        private const string TT_DEXUAT_NHAP = "Chờ xác nhận";
         public static bool ChoPhepTruyCapGiamdoc()
         {
             return session.LaGiamDoc();
@@ -45,13 +46,17 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.BLL
         {
             return GiaodienDAL.DemHoaDon(TT_HOADON_DANGXULY);
         }
+        public static int LayDonHoanThanh()
+        {
+            return GiaodienDAL.DemHoaDon(TT_HOADON_HOANTHANH);
+        }
         public static decimal LayDoanhThuHomNay()
         {
             return GiaodienDAL.LayDoanhThuHomNay(TT_HOADON_HOANTHANH);
         }
         public static int LayDeXuatChoXacNhan()
         {
-            return GiaodienDAL.DemDeXuatTheoTrangThai(TT_DEXUAT_NHAP);
+            return GiaodienDAL.DemDeXuatTrongDanhSach(TT_DEXUAT_NHAP, "Nháp");
         }
         public static int LayDeXuatChoDuyet()
         {
@@ -59,7 +64,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.BLL
         }
         public static int LayDeXuatDaDuyet()
         {
-            return GiaodienDAL.DemDeXuatTheoTrangThai(TT_DEXUAT_DADUYET);
+            return GiaodienDAL.DemDeXuatTrongDanhSach(TT_DEXUAT_DADUYET, TT_DEXUAT_DANHAP);
         }
         public static int LayHangSapHet()
         {
@@ -67,9 +72,7 @@ namespace HTTTQL_Kho_KimLamHien_Nhom10.BLL
         }
         public static int LayTonKhoDauNgay()
         {
-            int nhap = GiaodienDAL.TongNhapTruocHomNay(TT_NHAP_HOANTHANH);
-            int xuat = GiaodienDAL.TongXuatTruocHomNay(TT_XUAT_HOANTHANH);
-            return nhap - xuat;
+            return GiaodienDAL.TongTonKhoHienTai();
         }
         // Trả về đủ 7 ngày (ngày không có đơn = 0). Cột: Ngay (dd/MM), DoanhThu
         public static DataTable LayDoanhThu7Ngay()

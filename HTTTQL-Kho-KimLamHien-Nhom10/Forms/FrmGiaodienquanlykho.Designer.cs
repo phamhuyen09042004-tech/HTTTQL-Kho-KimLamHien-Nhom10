@@ -74,6 +74,7 @@
             this.guna2HtmlLabel2 = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.guna2HtmlLabel5 = new Guna.UI2.WinForms.Guna2HtmlLabel();
             this.guna2Panel5 = new Guna.UI2.WinForms.Guna2Panel();
+            this.btnQlygiavon = new Guna.UI2.WinForms.Guna2Button();
             this.btnTheodoitonkho = new Guna.UI2.WinForms.Guna2Button();
             this.btnQlyPKK = new Guna.UI2.WinForms.Guna2Button();
             this.btnQlyxuong = new Guna.UI2.WinForms.Guna2Button();
@@ -826,6 +827,7 @@
             this.guna2Panel5.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left)));
             this.guna2Panel5.BackColor = System.Drawing.Color.Transparent;
+            this.guna2Panel5.Controls.Add(this.btnQlygiavon);
             this.guna2Panel5.Controls.Add(this.btnTheodoitonkho);
             this.guna2Panel5.Controls.Add(this.btnQlyPKK);
             this.guna2Panel5.Controls.Add(this.btnQlyxuong);
@@ -843,6 +845,29 @@
             this.guna2Panel5.Name = "guna2Panel5";
             this.guna2Panel5.Size = new System.Drawing.Size(321, 1008);
             this.guna2Panel5.TabIndex = 13;
+            // 
+            // btnQlygiavon
+            // 
+            this.btnQlygiavon.BorderColor = System.Drawing.Color.Transparent;
+            this.btnQlygiavon.BorderThickness = 1;
+            this.btnQlygiavon.CheckedState.FillColor = System.Drawing.Color.Goldenrod;
+            this.btnQlygiavon.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnQlygiavon.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnQlygiavon.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnQlygiavon.DisabledState.FillColor = System.Drawing.Color.Goldenrod;
+            this.btnQlygiavon.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnQlygiavon.FillColor = System.Drawing.Color.Black;
+            this.btnQlygiavon.FocusedColor = System.Drawing.Color.Goldenrod;
+            this.btnQlygiavon.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Bold);
+            this.btnQlygiavon.ForeColor = System.Drawing.Color.White;
+            this.btnQlygiavon.HoverState.FillColor = System.Drawing.Color.Goldenrod;
+            this.btnQlygiavon.ImageSize = new System.Drawing.Size(40, 30);
+            this.btnQlygiavon.Location = new System.Drawing.Point(-55, 801);
+            this.btnQlygiavon.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnQlygiavon.Name = "btnQlygiavon";
+            this.btnQlygiavon.Size = new System.Drawing.Size(427, 65);
+            this.btnQlygiavon.TabIndex = 29;
+            this.btnQlygiavon.Text = "Quản lý giá vốn";
             // 
             // btnTheodoitonkho
             // 
@@ -1178,6 +1203,7 @@
         private Guna.UI2.WinForms.Guna2HtmlLabel guna2HtmlLabel2;
         private Guna.UI2.WinForms.Guna2HtmlLabel guna2HtmlLabel5;
         private Guna.UI2.WinForms.Guna2Panel guna2Panel5;
+        private Guna.UI2.WinForms.Guna2Button btnQlygiavon;
         private Guna.UI2.WinForms.Guna2Button btnTheodoitonkho;
         private Guna.UI2.WinForms.Guna2Button btnQlyPKK;
         private Guna.UI2.WinForms.Guna2Button btnQlyxuong;
